@@ -44,6 +44,7 @@ El diseño definitivo del sistema, la toma de decisiones de ingeniería, la impl
 | `LICENSE`, `.gitignore`, `.env.example`, `package.json`, `.github/pull_request_template.md`, `README.md` | Inicialización de línea base y plantillas bajo licencia MIT y SemVer `v0.1.0-alpha` | Revisión de ausencia de secretos, 0 emojis y cumplimiento de convenciones | `a9c3655` (`main` / `v0.1.0-alpha`) |
 | `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `src/server.js` | Configuración inicial de contenedores (`mysql:8.0` + `backend`) y entrypoint mínimo `/api/v1/health` | Validación de sintaxis `node --check src/server.js` y levantamiento con `docker compose up -d --build` | `247a79b` (`feature/us-01-backend-scaffold`) |
 | `database/*` (5 archivos vacíos) y `src/*` (83 archivos vacíos) | Creación del árbol de directorios completo 1:1 con `02-marco-backend-mysql.md` sin adelantar lógica de `US-02..US-13` | Conteo verificado (`100` archivos trackeados, `88` placeholders vacíos en 0 bytes) | `4416168` (`feature/us-01-backend-scaffold`) |
+| `package.json`, `Dockerfile`, `docker-compose.yml` | Configuración multi-stage (`dev`/`prod`) con `nodemon --legacy-watch` y bind-mount `./src:/app/src` para recarga automática en Windows/WSL2 | Prueba en vivo sobre `/api/v1/health` verificando recarga automática tras edición y reversión de `src/server.js` | `fix/docker-auto-reload` |
 
 ### 4.2 Dev 2 (Analítica SQL, Core Frontend POO & Gráficos SVG)
 | Archivo / Módulo | Tipo de Apoyo Recibido | Validación Humana Ejecutada | PR / Commit de Referencia |
