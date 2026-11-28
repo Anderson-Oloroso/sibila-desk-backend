@@ -100,8 +100,9 @@ CREATE TABLE incidents (
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   resolved_at DATETIME NULL,
   PRIMARY KEY (id),
-  KEY idx_incidents_created_category (created_at, category_id),
-  KEY idx_incidents_status_category_resolved (status_id, category_id, resolved_at),
+  KEY idx_incidents_date_cat (created_at, category_id),
+  KEY idx_incidents_status_cat (status_id, category_id, created_at, resolved_at),
+  KEY idx_incidents_priority (priority_id, created_at),
   CONSTRAINT chk_incidents_resolved_at CHECK (resolved_at IS NULL OR resolved_at >= created_at),
   CONSTRAINT fk_incidents_category FOREIGN KEY (category_id) REFERENCES categories (id) ON UPDATE CASCADE ON DELETE RESTRICT,
   CONSTRAINT fk_incidents_priority FOREIGN KEY (priority_id) REFERENCES priority_levels (id) ON UPDATE CASCADE ON DELETE RESTRICT,
@@ -124,6 +125,7 @@ CREATE TABLE knowledge_articles (
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_articles_active_verified (is_active, is_verified, category_id),
+  KEY idx_articles_sync_pending (sync_pending),
   CONSTRAINT fk_articles_category FOREIGN KEY (category_id) REFERENCES categories (id) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
