@@ -20,7 +20,7 @@ El diseño definitivo del sistema, la toma de decisiones de ingeniería, la impl
 
 | Herramienta / Modelo | Rol Permitido (Tutoría) | Etapas donde participó | Qué NO se delegó a la IA |
 |---|---|---|---|
-| `Antigravity / Gemini` | Inicialización del repositorio `US-01`: árbol de directorios vacío, Docker Compose base (`mysql` + `backend`) y flujo GitFlow | `Sprint 1 (Inicialización US-01)` | Implementación de `database/*.sql` (`US-02`), capas POO/Auth/Swagger (`US-03`), CRUDs (`US-04`), analítica (`US-06`) ni RAG (`US-13`) |
+| `Antigravity / Gemini` | Inicialización del repositorio `US-01`: árbol de directorios vacío (88 archivos), `Dockerfile`, `docker-compose.yml`, `src/server.js` mínimo de healthcheck y flujo GitFlow | `Sprint 1 (Inicialización US-01)` | Implementación de `database/*.sql` (`US-02`), capas POO/Auth/Swagger (`US-03`), CRUDs (`US-04`), analítica (`US-06`) ni RAG (`US-13`) |
 
 ---
 
@@ -28,7 +28,7 @@ El diseño definitivo del sistema, la toma de decisiones de ingeniería, la impl
 
 | Mini-Sprint | Hito SemVer | Uso de IA como Apoyo / Tutoría | Verificación Realizada por el Equipo |
 |---|---|---|---|
-| **Día 1 · Mini-Sprint 1** | `v0.1.0-alpha` | Inicialización de línea base (`LICENSE`, `.gitignore`, `.env.example`, `package.json`), configuración Docker inicial y creación del árbol de directorios vacío. | Verificación de ramas GitFlow (`main` y `develop`), arranque de contenedores Docker y respuesta de `/api/v1/health`. |
+| **Día 1 · Mini-Sprint 1** | `v0.1.0-alpha` | Generación de línea base (`LICENSE`, `.gitignore`, `.env.example`, `package.json`), configuración Docker (`mysql:8.0` + `backend`), `src/server.js` mínimo (`/api/v1/health`) y 88 archivos vacíos del árbol oficial. | Validación de ramas GitFlow (`main` y `develop`), `git ls-files` (100 archivos, 0 secretos, 0 emojis), arranque de `docker compose up -d --build` y respuesta `200 OK` en `/api/v1/health`. |
 | **Día 2 · Mini-Sprint 2** | `v0.2.0` | Pendiente de registro durante Sprint 2. | Pendiente de registro durante Sprint 2. |
 | **Día 3 · Mini-Sprint 3** | `v1.0.0` | Pendiente de registro durante Sprint 3. | Pendiente de registro durante Sprint 3. |
 
@@ -41,7 +41,9 @@ El diseño definitivo del sistema, la toma de decisiones de ingeniería, la impl
 ### 4.1 Dev 1 (Líder · Core Backend, MySQL 8, Auth JWT, Swagger & Release)
 | Archivo / Módulo | Tipo de Apoyo Recibido | Validación Humana Ejecutada | PR / Commit de Referencia |
 |---|---|---|---|
-| `sibila-desk-backend` (`US-01` inicialización base) | Creación de archivos base, árbol de directorios vacío, `Dockerfile`, `docker-compose.yml` y `src/server.js` mínimo para healthcheck | Pendiente de registro tras los commits de `feature/us-01-backend-scaffold` | `v0.1.0-alpha` |
+| `LICENSE`, `.gitignore`, `.env.example`, `package.json`, `.github/pull_request_template.md`, `README.md` | Inicialización de línea base y plantillas bajo licencia MIT y SemVer `v0.1.0-alpha` | Revisión de ausencia de secretos, 0 emojis y cumplimiento de convenciones | `a9c3655` (`main` / `v0.1.0-alpha`) |
+| `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `src/server.js` | Configuración inicial de contenedores (`mysql:8.0` + `backend`) y entrypoint mínimo `/api/v1/health` | Validación de sintaxis `node --check src/server.js` y levantamiento con `docker compose up -d --build` | `247a79b` (`feature/us-01-backend-scaffold`) |
+| `database/*` (5 archivos vacíos) y `src/*` (83 archivos vacíos) | Creación del árbol de directorios completo 1:1 con `02-marco-backend-mysql.md` sin adelantar lógica de `US-02..US-13` | Conteo verificado (`100` archivos trackeados, `88` placeholders vacíos en 0 bytes) | `4416168` (`feature/us-01-backend-scaffold`) |
 
 ### 4.2 Dev 2 (Analítica SQL, Core Frontend POO & Gráficos SVG)
 | Archivo / Módulo | Tipo de Apoyo Recibido | Validación Humana Ejecutada | PR / Commit de Referencia |
