@@ -96,6 +96,9 @@ sibila-desk-backend/
    ```
 4. Verificar salud del esqueleto inicial:
    - `GET http://localhost:3000/api/v1/health`
+5. Flujo de actualización en desarrollo:
+   - Cambios en `src/`: el contenedor `backend` (etapa `dev` con `nodemon --legacy-watch`) recarga automáticamente en segundos sin reiniciar Docker.
+   - Cambios en `package.json` o `Dockerfile`: reconstruir con `docker compose up -d --build` (o ejecutar `docker compose watch`).
 
 ---
 
