@@ -1,0 +1,81 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: sibila-mysql
+    restart: unless-stopped
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      # Override default development placeholders in local .env
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-change_me_root_dev}
+      MYSQL_DATABASE: ${DB_NAME:-sibila_desk}
+      MYSQL_USER: ${DB_USER:-sibila_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-change_me_dev}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - sibila_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - sibila-net
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sibila-backend
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      PORT: ${PORT:-3000}
+      APP_VERSION: ${APP_VERSION:-0.1.0}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-sibila_desk}
+      DB_USER: ${DB_USER:-sibila_user}
+      DB_PASSWORD: ${DB_PASSWORD:-change_me_dev}
+      JWT_SECRET: ${JWT_SECRET:-}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      N8N_BASE_URL: ${N8N_BASE_URL:-http://n8n:5678}
+      N8N_INDEX_WEBHOOK_PATH: ${N8N_INDEX_WEBHOOK_PATH:-/webhook/sibila-index-article}
+      N8N_RAG_WEBHOOK_PATH: ${N8N_RAG_WEBHOOK_PATH:-/webhook/sibila-rag-assist}
+      SIBILA_INTERNAL_KEY: ${SIBILA_INTERNAL_KEY:-}
+      QDRANT_URL: ${QDRANT_URL:-}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-sibila_knowledge_articles}
+      RAG_SIMILARITY_THRESHOLD: ${RAG_SIMILARITY_THRESHOLD:-0.72}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - sibila-net
+
+volumes:
+  sibila_mysql_data:
+
+networks:
+  sibila-net:
+    name: sibila-net
+    external: true
