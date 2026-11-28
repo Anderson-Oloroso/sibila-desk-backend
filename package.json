@@ -1,6 +1,6 @@
 {
   "name": "sibila-desk-backend",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Sibila Desk REST API backend - Node.js ESM, Express 5 100% OOP, MySQL 8 InnoDB, JWT and Swagger",
   "type": "module",
   "main": "src/server.js",

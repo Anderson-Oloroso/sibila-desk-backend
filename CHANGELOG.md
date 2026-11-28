@@ -5,7 +5,7 @@ All notable changes to `sibila-desk-backend` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.2] - 2026-11-28
 
 ### Added
 - Docker configuration (`Dockerfile` multi-stage `dev`/`prod` on `node:20-slim`, `.dockerignore`, `docker-compose.yml` with `mysql:8.0` and `backend` on external network `sibila-net`).
