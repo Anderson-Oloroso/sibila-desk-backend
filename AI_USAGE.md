@@ -2,9 +2,9 @@
 
 > **Proyecto:** Sibila Desk — Plataforma de Gestión de Incidentes TI, Analítica SQL Real y Asistencia Técnica RAG  
 > **Repositorio:** `sibila-desk-backend`  
-> **Versión SemVer:** `v0.1.0-alpha` *(actualizar según hito: `v0.1.0` / `v0.2.0` / `v1.0.0`)*  
+> **Versión SemVer:** `v0.1.2` *(en progreso `US-02`; próximos hitos: `v0.1.3` cierre Día 1 / `v0.2.0` / `v1.0.0`)*  
 > **Equipo:** `Henrik Anderson Oloroso Garcia (Anderson-Oloroso - Dev 1 Líder)` · `[Nombre Dev 2]` · `[Nombre Dev 3]`  
-> **Última actualización:** `2026-11-27`
+> **Última actualización:** `2026-11-28`
 
 ---
 
@@ -21,6 +21,7 @@ El diseño definitivo del sistema, la toma de decisiones de ingeniería, la impl
 | Herramienta / Modelo | Rol Permitido (Tutoría) | Etapas donde participó | Qué NO se delegó a la IA |
 |---|---|---|---|
 | `Antigravity / Gemini` | Inicialización del repositorio `US-01`: árbol de directorios vacío (88 archivos), `Dockerfile`, `docker-compose.yml`, `src/server.js` mínimo de healthcheck y flujo GitFlow | `Sprint 1 (Inicialización US-01)` | Implementación de `database/*.sql` (`US-02`), capas POO/Auth/Swagger (`US-03`), CRUDs (`US-04`), analítica (`US-06`) ni RAG (`US-13`) |
+| `Antigravity / Gemini` | Auditoría técnica y tutoría de `US-02`: revisión de `schema.sql`, `routines.sql`, `seed.sql`, `database/README.md` y montaje ordenado en `docker-compose.yml` | `Sprint 1 (Auditoría US-02)` | Ejecución directa de la BD, escritura autónoma sin validación, commits de implementación ni decisiones de negocio |
 
 ---
 
@@ -28,7 +29,7 @@ El diseño definitivo del sistema, la toma de decisiones de ingeniería, la impl
 
 | Mini-Sprint | Hito SemVer | Uso de IA como Apoyo / Tutoría | Verificación Realizada por el Equipo |
 |---|---|---|---|
-| **Día 1 · Mini-Sprint 1** | `v0.1.0-alpha` | Generación de línea base (`LICENSE`, `.gitignore`, `.env.example`, `package.json`), configuración Docker (`mysql:8.0` + `backend`), `src/server.js` mínimo (`/api/v1/health`) y 88 archivos vacíos del árbol oficial. | Validación de ramas GitFlow (`main` y `develop`), `git ls-files` (100 archivos, 0 secretos, 0 emojis), arranque de `docker compose up -d --build` y respuesta `200 OK` en `/api/v1/health`. |
+| **Día 1 · Mini-Sprint 1** | `v0.1.0-alpha -> v0.1.2` | Línea base (`US-01`: 88 placeholders, Docker multi-stage con `nodemon`, `/api/v1/health`) y auditoría técnica de `US-02` (esquema InnoDB, 7 índices, 2 triggers, 3 SPs, seed `150/25/10` con `bcrypt` y montaje ordenado `/docker-entrypoint-initdb.d/`). | Validación GitFlow (`main`/`develop`/`feature/us-02-mysql-schema`), `200 OK` en `/api/v1/health`, `150` incidentes (`0` inconsistencias), `25` artículos, `10` usuarios `bcrypt`, `0` emojis y `0` secretos. |
 | **Día 2 · Mini-Sprint 2** | `v0.2.0` | Pendiente de registro durante Sprint 2. | Pendiente de registro durante Sprint 2. |
 | **Día 3 · Mini-Sprint 3** | `v1.0.0` | Pendiente de registro durante Sprint 3. | Pendiente de registro durante Sprint 3. |
 
@@ -45,6 +46,8 @@ El diseño definitivo del sistema, la toma de decisiones de ingeniería, la impl
 | `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `src/server.js` | Configuración inicial de contenedores (`mysql:8.0` + `backend`) y entrypoint mínimo `/api/v1/health` | Validación de sintaxis `node --check src/server.js` y levantamiento con `docker compose up -d --build` | `247a79b` (`feature/us-01-backend-scaffold`) |
 | `database/*` (5 archivos vacíos) y `src/*` (83 archivos vacíos) | Creación del árbol de directorios completo 1:1 con `02-marco-backend-mysql.md` sin adelantar lógica de `US-02..US-13` | Conteo verificado (`100` archivos trackeados, `88` placeholders vacíos en 0 bytes) | `4416168` (`feature/us-01-backend-scaffold`) |
 | `package.json`, `Dockerfile`, `docker-compose.yml` | Configuración multi-stage (`dev`/`prod`) con `nodemon --legacy-watch` y bind-mount `./src:/app/src` para recarga automática en Windows/WSL2 | Prueba en vivo sobre `/api/v1/health` verificando recarga automática tras edición y reversión de `src/server.js` | `fix/docker-auto-reload` |
+| `database/ddl/schema.sql`, `database/ddl/routines.sql`, `docker-compose.yml` | Auditoría técnica de 6 índices compuestos, corrección de `trg_incidents_before_update_status`, `sp_get_analytics_summary`, `sp_close_ai_query` y montaje ordenado en `/docker-entrypoint-initdb.d/` | Idempotencia (`IF NOT EXISTS` / `DROP IF EXISTS`), carga limpia y validación de rutinas en `sibila-mysql` | `6b3541e`, `c8a6e7f`, `5e6e693` (`feature/us-02-mysql-schema`) |
+| `database/dml/seed.sql`, `database/README.md` | Validación de integridad del seed (`150` incidentes coherentes, `25` artículos `sync_pending = 1`, `10` usuarios `bcrypt` costo 10), diccionario/cuentas demo y plantilla oficial de PR | Verificación de conteos (`150 / 25 / 5 / 10 / 4 / 4`), `0` filas incoherentes, `0` emojis y `0` secretos | `a1629e3`, `d46c10d` (`feature/us-02-mysql-schema`) |
 
 ### 4.2 Dev 2 (Analítica SQL, Core Frontend POO & Gráficos SVG)
 | Archivo / Módulo | Tipo de Apoyo Recibido | Validación Humana Ejecutada | PR / Commit de Referencia |
