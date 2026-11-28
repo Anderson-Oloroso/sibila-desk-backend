@@ -8,7 +8,7 @@ USE sibila_desk;
 
 -- Catalog Tables (6)
 
-CREATE TABLE areas (
+CREATE TABLE IF NOT EXISTS areas (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   code VARCHAR(40) NOT NULL,
   name VARCHAR(80) NOT NULL,
@@ -18,7 +18,7 @@ CREATE TABLE areas (
   UNIQUE KEY uq_areas_code (code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE roles (
+CREATE TABLE IF NOT EXISTS roles (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   code VARCHAR(40) NOT NULL,
   name VARCHAR(80) NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE roles (
   UNIQUE KEY uq_roles_code (code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE categories (
+CREATE TABLE IF NOT EXISTS categories (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   code VARCHAR(40) NOT NULL,
   name VARCHAR(80) NOT NULL,
@@ -38,7 +38,7 @@ CREATE TABLE categories (
   UNIQUE KEY uq_categories_code (code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE incident_statuses (
+CREATE TABLE IF NOT EXISTS incident_statuses (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   code VARCHAR(40) NOT NULL,
   name VARCHAR(80) NOT NULL,
@@ -49,7 +49,7 @@ CREATE TABLE incident_statuses (
   UNIQUE KEY uq_incident_statuses_code (code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE priority_levels (
+CREATE TABLE IF NOT EXISTS priority_levels (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   code VARCHAR(40) NOT NULL,
   name VARCHAR(80) NOT NULL,
@@ -61,7 +61,7 @@ CREATE TABLE priority_levels (
   CONSTRAINT chk_priority_weight CHECK (weight BETWEEN 1 AND 4)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE ai_query_statuses (
+CREATE TABLE IF NOT EXISTS ai_query_statuses (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   code VARCHAR(40) NOT NULL,
   name VARCHAR(80) NOT NULL,
@@ -72,7 +72,7 @@ CREATE TABLE ai_query_statuses (
 
 -- Core Operations & Knowledge (3)
 
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   full_name VARCHAR(120) NOT NULL,
   email VARCHAR(160) NOT NULL,
@@ -88,7 +88,7 @@ CREATE TABLE users (
   CONSTRAINT fk_users_role FOREIGN KEY (role_id) REFERENCES roles (id) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE incidents (
+CREATE TABLE IF NOT EXISTS incidents (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   title VARCHAR(180) NOT NULL,
   description TEXT NOT NULL,
@@ -110,7 +110,7 @@ CREATE TABLE incidents (
   CONSTRAINT fk_incidents_user FOREIGN KEY (user_id) REFERENCES users (id) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE knowledge_articles (
+CREATE TABLE IF NOT EXISTS knowledge_articles (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   title VARCHAR(180) NOT NULL,
   problem TEXT NOT NULL,
@@ -131,7 +131,7 @@ CREATE TABLE knowledge_articles (
 
 -- RAG Assist, Sources & Ratings (4)
 
-CREATE TABLE ai_queries (
+CREATE TABLE IF NOT EXISTS ai_queries (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   incident_id BIGINT UNSIGNED NOT NULL,
   user_id BIGINT UNSIGNED NOT NULL,
@@ -145,7 +145,7 @@ CREATE TABLE ai_queries (
   CONSTRAINT fk_ai_queries_status FOREIGN KEY (ai_status_id) REFERENCES ai_query_statuses (id) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE ai_responses (
+CREATE TABLE IF NOT EXISTS ai_responses (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   query_id BIGINT UNSIGNED NOT NULL,
   response_text LONGTEXT NOT NULL,
@@ -158,7 +158,7 @@ CREATE TABLE ai_responses (
   CONSTRAINT fk_ai_responses_query FOREIGN KEY (query_id) REFERENCES ai_queries (id) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE response_sources (
+CREATE TABLE IF NOT EXISTS response_sources (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   response_id BIGINT UNSIGNED NOT NULL,
   article_id BIGINT UNSIGNED NOT NULL,
@@ -169,7 +169,7 @@ CREATE TABLE response_sources (
   CONSTRAINT fk_response_sources_article FOREIGN KEY (article_id) REFERENCES knowledge_articles (id) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE ratings (
+CREATE TABLE IF NOT EXISTS ratings (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   response_id BIGINT UNSIGNED NOT NULL,
   user_id BIGINT UNSIGNED NOT NULL,

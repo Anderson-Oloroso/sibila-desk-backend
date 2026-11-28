@@ -6,6 +6,7 @@ DELIMITER $$
 
 -- Triggers (2)
 
+DROP TRIGGER IF EXISTS trg_incidents_before_update_status$$
 CREATE TRIGGER trg_incidents_before_update_status
 BEFORE UPDATE ON incidents
 FOR EACH ROW
@@ -27,6 +28,7 @@ BEGIN
   END IF;
 END$$
 
+DROP TRIGGER IF EXISTS trg_articles_before_update_sync$$
 CREATE TRIGGER trg_articles_before_update_sync
 BEFORE UPDATE ON knowledge_articles
 FOR EACH ROW
@@ -46,6 +48,7 @@ END$$
 
 -- Stored Procedures (3)
 
+DROP PROCEDURE IF EXISTS sp_get_analytics_summary$$
 CREATE PROCEDURE sp_get_analytics_summary(
   IN p_start_date DATETIME,
   IN p_end_date DATETIME,
@@ -92,6 +95,7 @@ BEGIN
     AND (p_priority_id IS NULL OR i.priority_id = p_priority_id);
 END$$
 
+DROP PROCEDURE IF EXISTS sp_close_ai_query$$
 CREATE PROCEDURE sp_close_ai_query(
   IN p_query_id BIGINT UNSIGNED,
   IN p_status_code VARCHAR(40),
@@ -132,6 +136,7 @@ BEGIN
   COMMIT;
 END$$
 
+DROP PROCEDURE IF EXISTS sp_mark_article_synced$$
 CREATE PROCEDURE sp_mark_article_synced(
   IN p_article_id BIGINT UNSIGNED
 )
