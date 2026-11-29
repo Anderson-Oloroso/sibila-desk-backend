@@ -1,5 +1,5 @@
 import mysql from 'mysql2/promise';
-import envConfig from './app.config.js';
+import { AppConfig } from './app.config.js';
 
 class DatabaseConnection {
   static #instance = null;
@@ -10,11 +10,11 @@ class DatabaseConnection {
     }
 
     this.pool = mysql.createPool({
-      host: envConfig.get('DB_HOST'),
-      port: envConfig.get('DB_PORT'),
-      database: envConfig.get('DB_NAME'),
-      user: envConfig.get('DB_USER'),
-      password: envConfig.get('DB_PASSWORD'),
+      host: AppConfig.get('DB_HOST'),
+      port: AppConfig.get('DB_PORT'),
+      database: AppConfig.get('DB_NAME'),
+      user: AppConfig.get('DB_USER'),
+      password: AppConfig.get('DB_PASSWORD'),
       waitForConnections: true,
       connectionLimit: 10, 
       maxIdle: 10,    
