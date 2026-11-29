@@ -1,7 +1,7 @@
 import mysql from 'mysql2/promise';
 import { AppConfig } from './app.config.js';
 
-class DatabaseConnection {
+export class DatabaseConnection {
   static #instance = null;
 
   constructor() {
