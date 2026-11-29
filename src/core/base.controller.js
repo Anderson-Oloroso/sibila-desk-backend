@@ -1,7 +1,7 @@
 export class BaseController {
   constructor() {
     if (new.target === BaseController) {
-      throw new TypeError('Cannot construct BaseController instances directly');
+      throw new TypeError('No se puede crear instancias de la base padre BaseController');
     }
   }
 
@@ -14,7 +14,7 @@ export class BaseController {
     });
   }
 
-  created(res, data, message = 'Resource created successfully') {
+  created(res, data, message = 'Recurso creado de manera correcta') {
     return res.status(201).json({
       success: true,
       statusCode: 201,
