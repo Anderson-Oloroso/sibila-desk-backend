@@ -3,18 +3,18 @@ import { AppConfig } from './app.config.js';
 
 export class DatabaseConnection {
   static #instance = null;
-
+  #config
   constructor() {
     if (DatabaseConnection.#instance) {
       return DatabaseConnection.#instance;
     }
-
+    this.#config = AppConfig.getInstance();
     this.pool = mysql.createPool({
-      host: AppConfig.get('DB_HOST'),
-      port: AppConfig.get('DB_PORT'),
-      database: AppConfig.get('DB_NAME'),
-      user: AppConfig.get('DB_USER'),
-      password: AppConfig.get('DB_PASSWORD'),
+      host: this.#config.get('DB_HOST'),
+      port: this.#config.get('DB_PORT'),
+      database: this.#config.get('DB_NAME'),
+      user: this.#config.get('DB_USER'),
+      password: this.#config.get('DB_PASSWORD'),
       waitForConnections: true,
       connectionLimit: 10, 
       maxIdle: 10,    
