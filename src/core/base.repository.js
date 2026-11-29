@@ -3,7 +3,7 @@ export class BaseRepository {
 
   constructor(pool) {
     if (new.target === BaseRepository) {
-      throw new TypeError('No se puede crear instancias de la base padre');
+      throw new TypeError('No se puede crear instancias de la base padre BaseRepository');
     }
     if (!pool) {
       throw new Error('Base repository necesita el pool de conexiones');
