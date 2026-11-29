@@ -1,0 +1,52 @@
+import express from 'express';
+
+export class AppServer {
+  #app;
+  #container;
+
+  constructor(container) {
+    this.#app = express();
+    this.#container = container;
+    this.#setupMiddlewares();
+    this.#setupRoutes();
+    this.#setupErrorHandling();
+  }
+
+  #setupMiddlewares() {
+    const security = this.#container.securityMiddleware;
+
+    this.#app.use(security.helmet());
+    this.#app.use(security.cors());
+    this.#app.use(security.globalRateLimiter());
+    this.#app.use(express.json({ limit: '10mb' }));
+    this.#app.use(express.urlencoded({ extended: true }));
+  }
+
+  #setupRoutes() {
+    // Healthcheck
+    this.#app.get('/api/v1/health', (req, res) => {
+      res.status(200).json({
+        status: 'ok',
+        service: 'sibila-desk-backend',
+        version: this.#container.config.get('APP_VERSION') || '0.1.2',
+        timestamp: new Date().toISOString()
+      });
+    });
+
+    this.#app.use('/api/v1', this.#container.mainRouter.router);
+  }
+
+  #setupErrorHandling() {
+    this.#app.use(this.#container.errorMiddleware.handle());
+  }
+
+  start(port) {
+    return this.#app.listen(port, () => {
+      this.#container.logger.info(`Servidor Sibila Desk Backend ejecutandose en el puerto http://${port}`);
+    });
+  }
+
+  get app() {
+    return this.#app;
+  }
+}
