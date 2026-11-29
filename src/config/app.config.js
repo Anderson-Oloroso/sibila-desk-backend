@@ -1,8 +1,8 @@
-class EnvConfig {
+class AppConfig {
   static #instance = null;
   constructor() {
-    if (EnvConfig.#instance) {
-      return EnvConfig.#instance;
+    if (AppConfig.#instance) {
+      return AppConfig.#instance;
     }
     // Carga el archivo .env de forma nativa (Node v20.6.0+)
     try {
@@ -14,7 +14,7 @@ class EnvConfig {
     this.env = Object.freeze({
       // Aplicación
       NODE_ENV: process.env.NODE_ENV || 'development',
-      PORT: Number(process.env.PORT) || 5000,
+      PORT: Number(process.env.PORT) || 3000,
       APP_VERSION: process.env.APP_VERSION || null,
       CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:8080',
 
@@ -43,14 +43,14 @@ class EnvConfig {
       RAG_SIMILARITY_THRESHOLD: Number(process.env.RAG_SIMILARITY_THRESHOLD) || 0.72
     });
 
-    EnvConfig.#instance = this;
+    AppConfig.#instance = this;
   }
 
   static getInstance() {
-    if (!EnvConfig.#instance) {
-      EnvConfig.#instance = new EnvConfig();
+    if (!AppConfig.#instance) {
+      AppConfig.#instance = new AppConfig();
     }
-    return EnvConfig.#instance;
+    return AppConfig.#instance;
   }
 
   get(key) {
@@ -58,4 +58,4 @@ class EnvConfig {
   }
 }
 
-export default EnvConfig.getInstance();
+export default AppConfig.getInstance();

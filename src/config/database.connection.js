@@ -1,12 +1,12 @@
 import mysql from 'mysql2/promise';
 import envConfig from './app.config.js';
 
-class Database {
+class DatabaseConnection {
   static #instance = null;
 
   constructor() {
-    if (Database.#instance) {
-      return Database.#instance;
+    if (DatabaseConnection.#instance) {
+      return DatabaseConnection.#instance;
     }
 
     this.pool = mysql.createPool({
@@ -24,14 +24,14 @@ class Database {
       keepAliveInitialDelay: 0
     });
 
-    Database.#instance = this;
+    DatabaseConnection.#instance = this;
   }
 
   static getInstance() {
-    if (!Database.#instance) {
-      Database.#instance = new Database();
+    if (!DatabaseConnection.#instance) {
+      DatabaseConnection.#instance = new DatabaseConnection();
     }
-    return Database.#instance;
+    return DatabaseConnection.#instance;
   }
 
   // simple queries
@@ -55,10 +55,23 @@ class Database {
       connection.release(); // Siempre libera la conexión de vuelta al pool
     }
   }
-
+  async withTransaction(callback) {
+    const connection = await this.getConnection();
+    await connection.beginTransaction();
+    try {
+        const result = await callback(connection);
+        await connection.commit();
+        return result;
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+    } finally {
+        connection.release();
+    }
+  }
   async close() {
     await this.pool.end();
   }
 }
 
-export default Database.getInstance();
+export default DatabaseConnection.getInstance();
