@@ -12,18 +12,18 @@ export class ErrorFactory {
 
     // MySQL Duplicate Entry (ER_DUP_ENTRY / 1062)
     if (error.code === 'ER_DUP_ENTRY' || error.errno === 1062) {
-      return new ConflictError('A record with the same unique identifier already exists');
+      return new ConflictError('Un registro con el mismo unico identificador ya existe');
     }
 
     // JWT errors
     if (error.name === 'JsonWebTokenError') {
-      return new UnauthorizedError('Invalid authorization token');
+      return new UnauthorizedError('Token de autorizacion inválido');
     }
     if (error.name === 'TokenExpiredError') {
-      return new UnauthorizedError('Authorization token has expired');
+      return new UnauthorizedError('El token de autorizacion ya expiró');
     }
-
+    
     // Fallback: Generic Server Error (sin filtrar stack traces al cliente)
-    return new AppError('An unexpected internal server error occurred', 500);
+    return new AppError('Error interno del servidor', 500);
   }
 }

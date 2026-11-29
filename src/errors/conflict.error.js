@@ -1,6 +1,6 @@
 import { AppError } from './app.error.js';
 export class ConflictError extends AppError {
-  constructor(message = 'Resource already exists or state conflict') {
+  constructor(message = 'El recurso ya existe o tiene un estado conflictivo') {
     super(message, 409);
   }
 }
