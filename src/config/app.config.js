@@ -1,4 +1,4 @@
-class AppConfig {
+export class AppConfig {
   static #instance = null;
   constructor() {
     if (AppConfig.#instance) {
