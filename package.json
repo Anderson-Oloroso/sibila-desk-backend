@@ -21,7 +21,7 @@
     "start": "node src/server.js",
     "dev": "node --env-file=.env --watch src/server.js",
     "check": "node --check src/server.js",
-    "validate:version": "node -e \"import('./src/core/version.validator.js').then(m => m.VersionValidator.validate(process.env.npm_package_version))\"",
+    "validate:version": "node --env-file=.env -e \"import('./src/config/swagger.config.js').then(m => new m.SwaggerConfig(process.env.APP_VERSION))\"",
     "docker:dev": "docker compose up -d --build",
     "docker:dev:down": "docker compose down",
     "docker:prod": "docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build",
