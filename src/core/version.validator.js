@@ -1,3 +1,5 @@
+import semver from 'semver';
+
 export class VersionValidator {
   static #SEMVER_REGEX = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
 
@@ -38,7 +40,7 @@ export class VersionValidator {
 
     if (canonicalVersion.trim() !== comparedVersion.trim()) {
       throw new Error(
-        `Desalineación de SemVer detectada: la versión canónica '${canonicalVersion}' no coincide con la versión de '${sourceName}' ('${comparedVersion}')`
+        `Error de Versionamiento: package.json tiene '${canonicalVersion}' pero swagger.json tiene '${swaggerVersion}'`
       );
     }
 
