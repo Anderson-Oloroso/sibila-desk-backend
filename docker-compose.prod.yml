@@ -1,0 +1,7 @@
+services:
+  backend:
+    build:
+      target: prod
+    volumes: []
+    environment:
+      NODE_ENV: production
