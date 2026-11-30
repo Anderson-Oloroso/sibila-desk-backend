@@ -3,7 +3,7 @@
   "info": {
     "title": "Sibila Desk API",
     "description": "Plataforma de Gestión de Incidentes TI, Analítica SQL Real y Asistencia Técnica RAG.",
-    "version": "0.1.3",
+    "version": "0.2.0",
     "contact": {
       "name": "Soporte TI Sibila Desk",
       "email": "admin@sibiladesk.local"

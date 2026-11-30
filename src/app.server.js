@@ -32,7 +32,7 @@ export class AppServer {
       res.status(200).json({
         status: 'ok',
         service: 'sibila-desk-backend',
-        version: this.#container.config.get('APP_VERSION') || '0.1.3',
+        version: this.#container.config.get('APP_VERSION') || '0.2.0',
         timestamp: new Date().toISOString()
       });
     });
