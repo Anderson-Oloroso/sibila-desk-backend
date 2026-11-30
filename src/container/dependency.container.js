@@ -18,6 +18,17 @@ import { CatalogService } from '../modules/catalogs/catalog.service.js';
 import { CatalogController } from '../modules/catalogs/catalog.controller.js';
 import { CatalogRouter } from '../routers/catalog.router.js';
 
+import { N8nWebhookAdapter } from '../adapters/n8nWebhook.adapter.js';
+import { IncidentRepository } from '../modules/incidents/incident.repository.js';
+import { IncidentService } from '../modules/incidents/incident.service.js';
+import { IncidentController } from '../modules/incidents/incident.controller.js';
+import { IncidentRouter } from '../routers/incident.router.js';
+
+import { ArticleRepository } from '../modules/knowledge/article.repository.js';
+import { ArticleService } from '../modules/knowledge/article.service.js';
+import { ArticleController } from '../modules/knowledge/article.controller.js';
+import { ArticleRouter } from '../routers/article.router.js';
+
 import { MainRouter } from '../routers/index.js';
 
 export class DependencyContainer {
@@ -74,9 +85,28 @@ export class DependencyContainer {
     const catalogController = new CatalogController(catalogService);
     const catalogRouter = new CatalogRouter(catalogController);
 
+    const n8nAdapter = new N8nWebhookAdapter({
+      baseUrl: this.#config.get('N8N_BASE_URL'),
+      indexWebhookPath: this.#config.get('N8N_INDEX_WEBHOOK_PATH'),
+      ragWebhookPath: this.#config.get('N8N_RAG_WEBHOOK_PATH'),
+      internalKey: this.#config.get('SIBILA_INTERNAL_KEY')
+    });
+
+    const incidentRepository = new IncidentRepository(pool);
+    const incidentService = new IncidentService(incidentRepository);
+    const incidentController = new IncidentController(incidentService);
+    const incidentRouter = new IncidentRouter(incidentController, this.#authMiddleware);
+
+    const articleRepository = new ArticleRepository(pool);
+    const articleService = new ArticleService(articleRepository, n8nAdapter);
+    const articleController = new ArticleController(articleService);
+    const articleRouter = new ArticleRouter(articleController, this.#authMiddleware);
+
     this.#mainRouter = new MainRouter({
       authRouter,
-      catalogRouter
+      catalogRouter,
+      incidentRouter,
+      articleRouter
     });
   }
 

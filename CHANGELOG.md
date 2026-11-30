@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Incident management module (`RF01`) in `src/modules/incidents/`: `IncidentRepository` (with composite index query optimization), `IncidentService` (area isolation guard for `REQUESTER`), `IncidentValidator`, `IncidentController`, and `IncidentRouter` exposing `/api/v1/incidents` (`US-04`).
+- Incident DTOs in `src/dtos/incidents/`: `CreateIncidentDto`, `UpdateIncidentDto`, `UpdateIncidentStatusDto`, and `IncidentResponseDto` (`US-04`).
+- Technical knowledge base module (`RF02`) in `src/modules/knowledge/`: `ArticleRepository` (search and sync status queries), `ArticleService`, `ArticleValidator`, `ArticleController`, and `ArticleRouter` exposing `/api/v1/knowledge` with verification guards (`US-04`).
+- Knowledge base DTOs in `src/dtos/knowledge/`: `CreateArticleDto`, `UpdateArticleDto`, `ToggleArticleStateDto`, and `ArticleResponseDto` (`US-04`).
+- Webhook adapter (`N8nWebhookAdapter`) in `src/adapters/n8nWebhook.adapter.js` for asynchronous article indexing towards n8n Flow 1 and Qdrant Cloud Web (`US-04`).
 - Core 100% OOP base architecture (`BaseController`, `BaseService`, `BaseRepository`, `BaseDto`, `BaseRouter`, `AppLogger` with secret redaction) in `src/core/` (`US-03`).
 - Polymorphic application domain errors hierarchy (`AppError`, `ValidationError`, `UnauthorizedError`, `ForbiddenError`, `NotFoundError`, `ConflictError`, `ExternalServiceError`) and `ErrorFactory` mapping MySQL/JWT exceptions without stack trace leakage (`US-03`).
 - Transversal middleware layers in `src/middlewares/`: `SecurityMiddleware` (Helmet, CORS whitelist, global/login/RAG rate limiters), `AuthMiddleware` (JWT verification, active user check, role and area guards), `ValidationMiddleware` (`express-validator` evaluation), and `ErrorMiddleware` (structured JSON logging and responses) (`US-03`).
