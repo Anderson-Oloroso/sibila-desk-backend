@@ -5,6 +5,21 @@ All notable changes to `sibila-desk-backend` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-11-30
+
+### Added
+- Interactive OpenAPI 3.0.3 documentation endpoint exposed at `/api/docs` via `SwaggerConfig` class (`src/config/swagger.config.js`) and `swagger-ui-express` (`US-05`).
+- OpenAPI specification file (`src/config/swagger.json`) fully documenting authentication tags, bearer JWT security scheme, request/response bodies, status codes and routes for Auth, Catalogs, Incidents, and Knowledge Base modules (`US-05`).
+- Strict SemVer 2.0.0 validation class (`VersionValidator`) in `src/core/version.validator.js` with regex assertion and configuration synchronization guard (`US-05`).
+- Automated version validation script `npm run validate:version` in `package.json` (`US-05`).
+
+### Fixed
+- Bound controller method context in `IncidentController` constructor (`this.updateIncidentStatus.bind(this)`), eliminating runtime `TypeError: argument handler must be a function` during router initialization (`US-05`).
+- Enhanced `SecurityMiddleware.cors()` with multi-origin list parsing and URL normalization (`new URL(origin).origin`), resolving CORS blocking when executing API requests directly from Swagger UI (`:3000`) or frontend clients (`:8080`) (`US-05`).
+
+### Changed
+- Bumped project version to `0.2.0` across `package.json`, `AppConfig`, `.env.example`, `docker-compose.yml`, `swagger.json`, and `/api/v1/health` endpoint (`US-05`).
+
 ## [0.1.3] - 2026-11-30
 
 ### Added

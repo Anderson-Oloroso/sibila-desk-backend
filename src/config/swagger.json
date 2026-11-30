@@ -1,0 +1,362 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Sibila Desk API",
+    "description": "Plataforma de Gestión de Incidentes TI, Analítica SQL Real y Asistencia Técnica RAG.",
+    "version": "0.2.0",
+    "contact": {
+      "name": "Soporte TI Sibila Desk",
+      "email": "admin@sibiladesk.local"
+    }
+  },
+  "servers": [
+    {
+      "url": "/api/v1",
+      "description": "Servidor API v1"
+    }
+  ],
+  "tags": [
+    { "name": "Auth", "description": "Autenticación, tokens JWT y perfil de usuario" },
+    { "name": "Catalogs", "description": "Catálogos generales del sistema (áreas, roles, categorías, estados)" },
+    { "name": "Incidents", "description": "Gestión de incidentes TI con aislamiento por área (RF01)" },
+    { "name": "Knowledge", "description": "Base de conocimiento técnico y sincronización Qdrant (RF02)" }
+  ],
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Iniciar sesión y obtener token JWT",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "format": "email", "example": "admin@sibiladesk.local" },
+                  "password": { "type": "string", "format": "password", "example": "SibilaAdmin2026!" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Sesión iniciada exitosamente" },
+          "400": { "description": "Datos de entrada inválidos" },
+          "401": { "description": "Credenciales inválidas o usuario inactivo" },
+          "429": { "description": "Demasiados intentos fallidos (Rate limit)" }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Registrar nuevo usuario (Solo ADMIN)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["fullName", "email", "password", "areaId", "roleId"],
+                "properties": {
+                  "fullName": { "type": "string", "example": "Carlos Méndez" },
+                  "email": { "type": "string", "format": "email", "example": "carlos.mendez@sibiladesk.local" },
+                  "password": { "type": "string", "example": "ClaveSegura2026!" },
+                  "areaId": { "type": "integer", "example": 1 },
+                  "roleId": { "type": "integer", "example": 3 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Usuario registrado exitosamente" },
+          "401": { "description": "No autorizado (Token faltante o expirado)" },
+          "403": { "description": "Prohibido (Requiere rol ADMIN)" },
+          "409": { "description": "El correo ya está registrado" }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Obtener perfil del usuario autenticado",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Perfil recuperado" },
+          "401": { "description": "No autorizado" }
+        }
+      }
+    },
+    "/catalogs": {
+      "get": {
+        "tags": ["Catalogs"],
+        "summary": "Listar todos los catálogos activos del sistema",
+        "responses": {
+          "200": { "description": "Catálogos recuperados (áreas, roles, categorías, prioridades, estados)" }
+        }
+      }
+    },
+    "/incidents": {
+      "get": {
+        "tags": ["Incidents"],
+        "summary": "Listar incidentes con filtros y paginación (Aislamiento por área para REQUESTER)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 20 } },
+          { "name": "categoryId", "in": "query", "schema": { "type": "integer" } },
+          { "name": "priorityId", "in": "query", "schema": { "type": "integer" } },
+          { "name": "statusId", "in": "query", "schema": { "type": "integer" } },
+          { "name": "startDate", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "endDate", "in": "query", "schema": { "type": "string", "format": "date" } }
+        ],
+        "responses": {
+          "200": { "description": "Lista paginada de incidentes" },
+          "401": { "description": "No autorizado" }
+        }
+      },
+      "post": {
+        "tags": ["Incidents"],
+        "summary": "Reportar un nuevo incidente TI",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["title", "description", "categoryId", "priorityId"],
+                "properties": {
+                  "title": { "type": "string", "example": "Error al conectar con la VPN corporativa" },
+                  "description": { "type": "string", "example": "Al ingresar credenciales, el cliente VPN se cierra tras 30 segundos." },
+                  "categoryId": { "type": "integer", "example": 3 },
+                  "priorityId": { "type": "integer", "example": 2 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Incidente reportado exitosamente" },
+          "400": { "description": "Validación fallida" },
+          "401": { "description": "No autorizado" }
+        }
+      }
+    },
+    "/incidents/{id}": {
+      "get": {
+        "tags": ["Incidents"],
+        "summary": "Obtener detalle de un incidente por ID",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Detalle del incidente" },
+          "403": { "description": "Prohibido (REQUESTER intentando ver otra área)" },
+          "404": { "description": "Incidente no encontrado" }
+        }
+      },
+      "put": {
+        "tags": ["Incidents"],
+        "summary": "Actualizar datos de un incidente",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": { "type": "string" },
+                  "description": { "type": "string" },
+                  "categoryId": { "type": "integer" },
+                  "priorityId": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Incidente actualizado" },
+          "403": { "description": "No autorizado para editar este ticket" },
+          "404": { "description": "Incidente no encontrado" }
+        }
+      }
+    },
+    "/incidents/{id}/status": {
+      "patch": {
+        "tags": ["Incidents"],
+        "summary": "Cambiar estado del incidente (Solo Personal Técnico y ADMIN)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["statusId"],
+                "properties": {
+                  "statusId": { "type": "integer", "description": "1: OPEN, 2: IN_PROGRESS, 3: RESOLVED, 4: CLOSED", "example": 3 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Estado actualizado exitosamente (Trigger de MySQL calcula resolved_at)" },
+          "403": { "description": "Prohibido para REQUESTER" },
+          "404": { "description": "Incidente no encontrado" }
+        }
+      }
+    },
+    "/knowledge": {
+      "get": {
+        "tags": ["Knowledge"],
+        "summary": "Listar artículos técnicos de conocimiento (Búsqueda y categorías)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 20 } },
+          { "name": "categoryId", "in": "query", "schema": { "type": "integer" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Artículos recuperados" }
+        }
+      },
+      "post": {
+        "tags": ["Knowledge"],
+        "summary": "Crear un nuevo artículo técnico (Solo Soporte y ADMIN)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["title", "problem", "symptoms", "cause", "solution", "categoryId"],
+                "properties": {
+                  "title": { "type": "string", "example": "Solución de Error de DNS en VPN" },
+                  "problem": { "type": "string", "example": "No resuelve nombres internos *.corp.local" },
+                  "symptoms": { "type": "string", "example": "Ping a IP responde pero DNS falla" },
+                  "cause": { "type": "string", "example": "Métrica de interfaz VPN inferior a IPv6 local" },
+                  "solution": { "type": "string", "example": "1. Ajustar métrica de interfaz. 2. Limpiar cache DNS con ipconfig /flushdns" },
+                  "categoryId": { "type": "integer", "example": 3 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Artículo creado con sync_pending = 1" },
+          "403": { "description": "Prohibido" }
+        }
+      }
+    },
+    "/knowledge/{id}": {
+      "get": {
+        "tags": ["Knowledge"],
+        "summary": "Obtener detalle de un artículo por ID",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "Detalle del artículo" },
+          "404": { "description": "Artículo no encontrado" }
+        }
+      },
+      "put": {
+        "tags": ["Knowledge"],
+        "summary": "Actualizar artículo técnico",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": { "type": "string" },
+                  "problem": { "type": "string" },
+                  "symptoms": { "type": "string" },
+                  "cause": { "type": "string" },
+                  "solution": { "type": "string" },
+                  "categoryId": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Artículo actualizado (Trigger fijará sync_pending = 1)" },
+          "403": { "description": "Prohibido" },
+          "404": { "description": "Artículo no encontrado" }
+        }
+      }
+    },
+    "/knowledge/{id}/status": {
+      "patch": {
+        "tags": ["Knowledge"],
+        "summary": "Activar/desactivar o verificar artículo (Solo ADMIN y SUPPORT_LEAD)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isActive": { "type": "boolean", "example": true },
+                  "isVerified": { "type": "boolean", "example": true }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Estado del artículo modificado exitosamente" },
+          "403": { "description": "Prohibido" }
+        }
+      }
+    },
+    "/knowledge/sync-qdrant": {
+      "post": {
+        "tags": ["Knowledge"],
+        "summary": "Disparar sincronización masiva hacia Qdrant Cloud vía Flow 1 en n8n",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Sincronización procesada" },
+          "403": { "description": "Prohibido" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Ingresa tu token JWT obtenido en /auth/login"
+      }
+    }
+  }
+}

@@ -11,16 +11,16 @@
 
 ---
 
-## 2. Stack Tecnológico Planificado
+## 2. Stack Tecnológico
 
-- **Runtime:** Node.js 20+ LTS (`"type": "module"`, ESM)
-- **Framework HTTP:** Express 5 (arquitectura 100% POO por capas)
+- **Runtime:** Node.js 20+ LTS (`"type": "module"`, ESM nativo con `node --watch`)
+- **Framework HTTP:** Express 5 (arquitectura 100% POO en capas)
 - **Base de Datos Relacional:** MySQL 8.0+ (motor `InnoDB`, driver `mysql2/promise`)
-- **Autenticación y Seguridad:** `jsonwebtoken`, `bcrypt`, `helmet`, `cors`, `express-rate-limit`, `express-validator`
-- **Documentación API:** `swagger-ui-express` + `swagger-jsdoc`
-- **Cliente Vectorial:** `@qdrant/js-client-rest` (hacia Qdrant Cloud Web)
-- **Contenedores:** Docker + Docker Compose (`mysql` + `backend` en red `sibila-net`)
-- **Versionamiento:** SemVer 2.0.0 (`0.1.0-alpha`)
+- **Autenticación y Seguridad:** `jsonwebtoken` (HS256 stateless), `bcrypt`, `helmet`, `cors` multi-origen, `express-rate-limit`, `express-validator`
+- **Documentación API:** OpenAPI 3.0.3 (`src/config/swagger.json`) y Swagger UI interactivo (`swagger-ui-express`) en `/api/docs`
+- **Gobernanza de Versionamiento:** SemVer 2.0.0 estricto con `VersionValidator` y `semver` (`0.2.0`)
+- **Integraciones Externas:** Adaptador HTTP hacia n8n Webhook (`N8nWebhookAdapter`) y cliente `@qdrant/js-client-rest`
+- **Contenedores:** Docker + Docker Compose (`sibila-mysql` + `sibila-backend` en red `sibila-net`)
 
 ---
 
@@ -80,37 +80,91 @@ sibila-desk-backend/
 
 ---
 
-## 5. Cómo Ejecutar el Esqueleto Docker (`US-01`)
+## 5. Cómo Ejecutar el Proyecto con Docker
 
-1. Crear la red Docker compartida entre los repositorios hermanos (una sola vez):
+1. Crear la red Docker compartida entre repositorios hermanos (una sola vez):
    ```bash
    docker network create sibila-net
    ```
-2. Copiar variables de entorno y completar las claves locales en `.env` (nunca versionar `.env`):
+2. Copiar variables de entorno desde la plantilla canónica (nunca versionar `.env`):
    ```bash
    cp .env.example .env
    ```
-3. Levantar `mysql` (`mysql:8.0`) y `backend` (`:3000`):
+3. Levantar los servicios de base de datos MySQL 8 y backend:
    ```bash
-   docker compose up -d --build
+   npm run docker:dev
+   # O directamente: docker compose up -d --build
    ```
-4. Verificar salud del esqueleto inicial:
-   - `GET http://localhost:3000/api/v1/health`
-5. Flujo de actualización en desarrollo:
-   - Cambios en `src/`: el contenedor `backend` (etapa `dev` con `nodemon --legacy-watch`) recarga automáticamente en segundos sin reiniciar Docker.
-   - Cambios en `package.json` o `Dockerfile`: reconstruir con `docker compose up -d --build` (o ejecutar `docker compose watch`).
+4. Validar la sincronización estricta de SemVer 2.0.0 (`package.json`, `.env`, `swagger.json`):
+   ```bash
+   npm run validate:version
+   ```
+5. Consultar los logs en tiempo real:
+   ```bash
+   npm run docker:logs
+   ```
+6. Abrir la documentación interactiva OpenAPI en el navegador:
+   - **Swagger UI:** `http://localhost:3000/api/docs`
+   - **Healthcheck:** `GET http://localhost:3000/api/v1/health`
 
 ---
 
-## 6. Endpoints Activos en el Esqueleto Inicial
+## 6. Endpoints de la API REST (`v0.2.0`)
 
+La especificación completa de contratos OpenAPI 3.0.3 se encuentra centralizada en `src/config/swagger.json` e interactiva en `/api/docs`.
+
+### Sistema y Documentación
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
-| `GET` | `/api/v1/health` | Público | Verificación básica de arranque del contenedor `backend` |
+| `GET` | `/api/docs` | Público | Documentación interactiva Swagger UI |
+| `GET` | `/api/v1/health` | Público | Verificación de estado del servicio y versión SemVer |
+
+### Módulo de Autenticación (`Auth`)
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| `POST` | `/api/v1/auth/login` | Público | Iniciar sesión y obtener token JWT (`HS256`, vigencia 8h) |
+| `GET` | `/api/v1/auth/profile` | Autenticado (`Bearer JWT`) | Consultar información y claims de rol/área del usuario activo |
+
+### Módulo de Catálogos (`Catalogs`)
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| `GET` | `/api/v1/catalogs` | Autenticado (`Bearer JWT`) | Listar catálogos del sistema (roles, áreas, categorías, prioridades, estados) |
+
+### Módulo de Incidentes TI (`RF01` · `Incidents`)
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| `GET` | `/api/v1/incidents` | Autenticado (Aislamiento por área para `REQUESTER`) | Listado paginado con filtros de categoría, prioridad, estado y fechas |
+| `GET` | `/api/v1/incidents/:id` | Autenticado (Aislamiento por área para `REQUESTER`) | Detalle completo de incidente por ID |
+| `POST` | `/api/v1/incidents` | Autenticado | Reportar nuevo incidente TI |
+| `PUT` | `/api/v1/incidents/:id` | Autenticado | Modificar incidente existente |
+| `PATCH` | `/api/v1/incidents/:id/status` | `ADMIN`, `SUPPORT_LEAD`, `SUPPORT_TECH` | Actualizar estado del incidente con trigger de timestamp de resolución |
+
+### Módulo de Base de Conocimiento (`RF02` · `Knowledge`)
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| `GET` | `/api/v1/knowledge` | Autenticado | Listar artículos verificados (o todos para técnicos/leads) |
+| `GET` | `/api/v1/knowledge/:id` | Autenticado | Detalle de artículo técnico por ID |
+| `POST` | `/api/v1/knowledge` | `ADMIN`, `SUPPORT_LEAD` | Crear artículo técnico y encolar webhook hacia n8n/Qdrant |
+| `PUT` | `/api/v1/knowledge/:id` | `ADMIN`, `SUPPORT_LEAD` | Actualizar contenido de artículo técnico |
+| `PATCH` | `/api/v1/knowledge/:id/state` | `ADMIN`, `SUPPORT_LEAD` | Alternar estado de verificación y marcar sincronización pendiente |
 
 ---
 
-## 7. Autoría y Licencia
+## 7. Credenciales Demo del Dataset Oficial (`seed.sql`)
+
+Todas las cuentas demo utilizan la contraseña: `Password123!`
+
+| Rol | Correo Electrónico | Área | Propósito de Prueba |
+|---|---|---|---|
+| `ADMIN` | `admin@sibiladesk.local` | Soporte TI | Gestión total del sistema y seguridad |
+| `SUPPORT_LEAD` | `lead.soporte@sibiladesk.local` | Soporte TI | Aprobación de artículos y cambio de estados |
+| `SUPPORT_TECH` | `tech1.soporte@sibiladesk.local` | Soporte TI | Resolución técnica de incidentes |
+| `REQUESTER` | `finanzas.user1@sibiladesk.local` | Finanzas | Prueba de aislamiento de área (RF01) |
+| `REQUESTER` | `rh.user1@sibiladesk.local` | Recursos Humanos | Prueba de aislamiento de área (RF01) |
+
+---
+
+## 8. Autoría y Licencia
 
 - **Tech Lead / Dev 1:** Henrik Anderson Oloroso Garcia (`Anderson-Oloroso`)
 - **Equipo:** Dev 1 · Dev 2 · Dev 3 — Sibila Desk

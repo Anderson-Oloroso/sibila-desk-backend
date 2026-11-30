@@ -24,6 +24,7 @@ El diseño definitivo del sistema, la toma de decisiones de ingeniería, la impl
 | `Antigravity / Gemini` | Auditoría técnica y tutoría de `US-02`: revisión de `schema.sql`, `routines.sql`, `seed.sql`, `database/README.md` y montaje ordenado en `docker-compose.yml` | `Sprint 1 (Auditoría US-02)` | Ejecución directa de la BD, escritura autónoma sin validación, commits de implementación ni decisiones de negocio |
 | `Antigravity / Gemini` | Tutoría arquitectónica y revisión de código en `US-03`: clases base POO (`src/core/`), jerarquía de errores (`src/errors/`), middlewares (`src/middlewares/`), DTOs y módulo Auth JWT (`src/modules/auth/`), catálogos (`src/modules/catalogs/`), routers y contenedor IoC (`src/container/`) | `Sprint 1 (Implementación US-03)` | Definición de lógica de negocio, pruebas funcionales de contraseñas, secretos reales, commits ni decisiones de diseño |
 | `Antigravity / Gemini` | Tutoría arquitectónica y revisión en `US-04`: diseño de módulos `incidents` (RF01) y `knowledge` (RF02), aislamiento por área de `REQUESTER`, adaptador `N8nWebhookAdapter` y DTOs de dominio | `Sprint 1 (Implementación US-04)` | Validación funcional de permisos, lógica de triggers, escritura de tests ni secretos |
+| `Antigravity / Gemini` | Asistencia en OpenAPI 3.0.3, UI interactiva `/api/docs`, clase `SwaggerConfig`, validador de SemVer 2.0.0 y hardening de CORS multi-origen | `Sprint 2 (Implementación US-05)` | Pruebas interactivas de todas las rutas en Swagger UI, resolución de binding en controlador y verificación de preflights |
 
 ---
 
@@ -31,8 +32,8 @@ El diseño definitivo del sistema, la toma de decisiones de ingeniería, la impl
 
 | Mini-Sprint | Hito SemVer | Uso de IA como Apoyo / Tutoría | Verificación Realizada por el Equipo |
 |---|---|---|---|
-| **Día 1 · Mini-Sprint 1** | `v0.1.0-alpha -> v0.1.2` | Línea base (`US-01`), auditoría técnica de base de datos (`US-02`), y diseño y revisión del núcleo POO, seguridad JWT, catálogos e inyección de dependencias (`US-03`). | Validación GitFlow (`main`/`develop`/`feature/us-03-core-auth-jwt`), contratos DTO, JWT con claims de rol/área, hashes `bcrypt` verificados, scripts nativos Node 20+, 0 emojis y 0 secretos. |
-| **Día 2 · Mini-Sprint 2** | `v0.2.0` | Pendiente de registro durante Sprint 2. | Pendiente de registro durante Sprint 2. |
+| **Día 1 · Mini-Sprint 1** | `v0.1.0-alpha -> v0.1.3` | Línea base (`US-01`), auditoría técnica de base de datos (`US-02`), y diseño y revisión del núcleo POO, seguridad JWT, catálogos e inyección de dependencias (`US-03`). | Validación GitFlow (`main`/`develop`/`feature/us-03-core-auth-jwt`), contratos DTO, JWT con claims de rol/área, hashes `bcrypt` verificados, scripts nativos Node 20+, 0 emojis y 0 secretos. |
+| **Día 2 · Mini-Sprint 2** | `v0.1.3 -> v0.2.0` | Documentación interactiva OpenAPI 3.0.3 (`US-05`), hardening de seguridad/CORS, validación estricta de SemVer 2.0.0 y preparación de contratos para analítica SQL y RAG. | Verificación interactiva de Swagger UI en `/api/docs`, preflights CORS `:3000`/`:8080`, validación de `VersionValidator`, 0 emojis y 0 secretos. |
 | **Día 3 · Mini-Sprint 3** | `v1.0.0` | Pendiente de registro durante Sprint 3. | Pendiente de registro durante Sprint 3. |
 
 ---
@@ -55,6 +56,7 @@ El diseño definitivo del sistema, la toma de decisiones de ingeniería, la impl
 | `src/routers/*`, `src/container/dependency.container.js`, `src/app.server.js`, `package.json`, `docker-compose.prod.yml` | Composición del grafo de objetos (IoC / Dependency Injection), enrutador centralizado con slots anti-conflictos, scripts nativos NPM (`docker:dev`, `docker:prod`) y prescindencia de nodemon con Node 20 `--watch` | Validación de arranque modular, convención `nombre.tipo.js`, ausencia de colisiones entre ramas de Dev 2 y Dev 3 | Commits progresivos en `feature/us-03-core-auth-jwt` |
 | `src/modules/incidents/*`, `src/dtos/incidents/*`, `src/routers/incident.router.js` | Asistencia en queries con JOIN y filtro de aislamiento por área para rol `REQUESTER`, DTOs y validadores | Comprobación de que usuarios REQUESTER no puedan consultar ni modificar incidentes de otras áreas | Commits en `feature/us-04-incidents-knowledge` |
 | `src/modules/knowledge/*`, `src/dtos/knowledge/*`, `src/routers/article.router.js`, `src/adapters/n8nWebhook.adapter.js` | Revisón del diseño del módulo de base de conocimiento, adaptadores HTTP con `AbortSignal.timeout(15000)` para n8n Flow 1 y cableado en `DependencyContainer` | Verificación de que usuarios sin privilegios no vean artículos no verificados y manejo de errores 503 | Commits en `feature/us-04-incidents-knowledge` |
+| `src/config/swagger.json`, `src/config/swagger.config.js`, `src/core/version.validator.js`, `src/middlewares/security.middleware.js` | Asistencia en especificación OpenAPI 3.0.3 con tags/bearerAuth, clase `SwaggerConfig`, validador de SemVer 2.0.0 y hardening multi-origen de CORS | Pruebas funcionales de endpoints en Swagger UI (`/api/docs`), preflight 204 y validación de versión `v0.2.0` | Commits en `feature/us-05-swagger-hardening` |
 
 ### 4.2 Dev 2 (Analítica SQL, Core Frontend POO & Gráficos SVG)
 | Archivo / Módulo | Tipo de Apoyo Recibido | Validación Humana Ejecutada | PR / Commit de Referencia |
