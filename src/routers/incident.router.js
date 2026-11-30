@@ -9,10 +9,10 @@ export class IncidentRouter extends BaseRouter {
     super();
     this.#incidentController = incidentController;
     this.#authMiddleware = authMiddleware;
-    this._initializeRoutes();
+    this.initRoutes();
   }
 
-  _initializeRoutes() {
+  initRoutes() {
     this.router.use(this.#authMiddleware.authenticate());
     this.router.get( '/', IncidentValidator.queryFilterRules(), this.#incidentController.getIncidents );
     this.router.get( '/:id', this.#incidentController.getIncidentById);

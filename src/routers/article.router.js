@@ -9,10 +9,10 @@ export class ArticleRouter extends BaseRouter {
     super();
     this.#articleController = articleController;
     this.#authMiddleware = authMiddleware;
-    this._initializeRoutes();
+    this.initRoutes();
   }
 
-  _initializeRoutes() {
+  initRoutes() {
     this.router.use(this.#authMiddleware.authenticate());
 
     this.router.get('/', ArticleValidator.queryRules(), this.#articleController.getArticles);
