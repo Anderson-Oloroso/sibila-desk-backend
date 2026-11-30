@@ -36,6 +36,8 @@ services:
       target: dev
     container_name: sibila-backend
     restart: unless-stopped
+    env_file:
+      - .env
     volumes:
       - ./src:/app/src
       - ./database:/app/database:ro
