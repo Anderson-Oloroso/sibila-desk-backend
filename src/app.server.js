@@ -42,7 +42,7 @@ export class AppServer {
 
   start(port) {
     return this.#app.listen(port, () => {
-      this.#container.logger.info(`Servidor Sibila Desk Backend ejecutandose en el puerto http://${port}`);
+      this.#container.logger.info(`Servidor Sibila Desk Backend ejecutandose en el puerto http://localhost:3000/${port}`);
     });
   }
 
