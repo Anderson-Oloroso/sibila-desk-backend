@@ -15,8 +15,11 @@ export class SwaggerConfig {
     const rawData = fs.readFileSync(jsonPath, 'utf8');
     this.#spec = JSON.parse(rawData);
 
-    // Valida SemVer 2.0.0 y sincronización entre la versión de la app y swagger.json
-    VersionValidator.validate(appVersion, appVersion, this.#spec.info.version);
+    const packageJsonPath = path.join(__dirname, '../../package.json');
+    const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8'));
+
+    // Valida package.json, APP_VERSION y swagger.json
+    VersionValidator.validate(packageJson.version, appVersion, this.#spec.info.version);
 
     this.#spec.info.version = appVersion;
   }

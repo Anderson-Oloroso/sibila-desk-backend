@@ -1,5 +1,3 @@
-import { VersionValidator } from '../core/version.validator.js';
-
 export class AppConfig {
   static #instance = null;
 
@@ -8,14 +6,11 @@ export class AppConfig {
       return AppConfig.#instance;
     }
 
-    const appVersion = process.env.APP_VERSION || '0.2.0';
-    VersionValidator.validate(appVersion);
-
     this.env = Object.freeze({
       // Aplicación
       NODE_ENV: process.env.NODE_ENV || 'development',
       PORT: Number(process.env.PORT) || 3000,
-      APP_VERSION: appVersion,
+      APP_VERSION: process.env.APP_VERSION || '0.2.0',
       CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:8080',
 
       // MySQL 8 (InnoDB)
