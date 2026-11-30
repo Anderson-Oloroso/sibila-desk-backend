@@ -4,12 +4,6 @@ export class AppConfig {
     if (AppConfig.#instance) {
       return AppConfig.#instance;
     }
-    // Carga el archivo .env de forma nativa (Node v20.6.0+)
-    try {
-      process.loadEnvFile(); 
-    } catch (error) {
-      console.warn('No se encontró archivo .env, usando variables del sistema.');
-    }
 
     this.env = Object.freeze({
       // Aplicación
