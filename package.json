@@ -4,6 +4,15 @@
   "description": "Sibila Desk REST API backend - Node.js ESM, Express 5 100% OOP, MySQL 8 InnoDB, JWT and Swagger",
   "type": "module",
   "main": "src/server.js",
+  "author": "Henrik Anderson Oloroso Garcia <henrikog4@gmail.com> (Anderson-Oloroso)",
+  "homepage": "https://github.com/Anderson-Oloroso/sibila-desk-backend#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Anderson-Oloroso/sibila-desk-backend.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Anderson-Oloroso/sibila-desk-backend/issues"
+  },
   "license": "MIT",
   "engines": {
     "node": ">=20.0.0"
