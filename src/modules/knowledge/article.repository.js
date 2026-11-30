@@ -72,11 +72,12 @@ export class ArticleRepository extends BaseRepository {
     const sql = `
       SELECT 
         a.id, a.title, a.problem, a.symptoms, a.cause, a.solution,
-        a.is_active, a.is_verified, a.sync_pending,
-        c.code AS category_code
+        a.is_active, a.is_verified, a.sync_pending, a.created_at, a.updated_at,
+        c.id AS category_id, c.code AS category_code, c.name AS category_name
       FROM knowledge_articles a
       INNER JOIN categories c ON c.id = a.category_id
       WHERE a.sync_pending = 1
+      ORDER BY a.id ASC
     `;
     return await this.query(sql);
   }

@@ -13,7 +13,7 @@ export class IncidentController extends BaseController {
     this.getIncidents = this.getIncidents.bind(this);
     this.createIncident = this.createIncident.bind(this);
     this.updateIncident = this.updateIncident.bind(this);
-    this.updateIncidentStatus = this.updateIncidentStatus(this);
+    this.updateIncidentStatus = this.updateIncidentStatus.bind(this);
   }
 
    async getIncidents (req, res, next) {

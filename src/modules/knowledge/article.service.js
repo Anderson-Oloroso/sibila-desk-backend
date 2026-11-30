@@ -38,24 +38,71 @@ export class ArticleService extends BaseService {
     return new ArticleResponseDto(article).toJSON();
   }
 
+  #toIsoTimestamp(value) {
+    if (!value) {
+      return new Date().toISOString();
+    }
+    return value instanceof Date ? value.toISOString() : String(value);
+  }
+
+  #buildUpsertPayload(article) {
+    return {
+      mode: 'upsert',
+      article: {
+        article_id: Number(article.id),
+        title: article.title,
+        problem: article.problem,
+        symptoms: article.symptoms || '',
+        cause: article.cause || '',
+        solution: article.solution,
+        category_id: Number(article.category_id),
+        category_code: article.category_code,
+        category_name: article.category_name,
+        is_active: Boolean(article.is_active),
+        is_verified: Boolean(article.is_verified),
+        created_at: this.#toIsoTimestamp(article.created_at),
+        updated_at: this.#toIsoTimestamp(article.updated_at)
+      }
+    };
+  }
+
+  #buildSyncStatePayload(article) {
+    return {
+      mode: 'sync_state',
+      article: {
+        article_id: Number(article.id),
+        is_active: Boolean(article.is_active),
+        is_verified: Boolean(article.is_verified),
+        updated_at: this.#toIsoTimestamp(article.updated_at)
+      }
+    };
+  }
+
+  async #syncArticleToN8n(article, mode = 'upsert') {
+    const payload = mode === 'sync_state'
+      ? this.#buildSyncStatePayload(article)
+      : this.#buildUpsertPayload(article);
+
+    try {
+      const response = await this.#n8nAdapter.triggerArticleIndexing(payload);
+      if (response && response.ok === false) {
+        return false;
+      }
+      await this.#articleRepository.markSynced(article.id);
+      return true;
+    } catch (e) {
+      // Queda sync_pending = 1 para reconciliación posterior
+      return false;
+    }
+  }
+
   async createArticle(createDto) {
     const articleId = await this.#articleRepository.create(createDto.toJSON());
     const newArticle = await this.#articleRepository.findById(articleId);
 
-    // Notificación en segundo plano a n8n para indexar
-    try {
-      await this.#n8nAdapter.triggerArticleIndexing({
-        articleId,
-        title: newArticle.title,
-        problem: newArticle.problem,
-        symptoms: newArticle.symptoms,
-        cause: newArticle.cause,
-        solution: newArticle.solution,
-        categoryCode: newArticle.category_code
-      });
-      await this.#articleRepository.markSynced(articleId);
-    } catch (e) {
-      // Queda sync_pending = 1 para reconciliación posterior
+    const synced = await this.#syncArticleToN8n(newArticle, 'upsert');
+    if (synced) {
+      newArticle.sync_pending = 0;
     }
 
     return new ArticleResponseDto(newArticle).toJSON();
@@ -65,6 +112,12 @@ export class ArticleService extends BaseService {
     await this.getArticleById(id);
     await this.#articleRepository.update(id, updateDto.toJSON());
     const updated = await this.#articleRepository.findById(id);
+
+    const synced = await this.#syncArticleToN8n(updated, 'upsert');
+    if (synced) {
+      updated.sync_pending = 0;
+    }
+
     return new ArticleResponseDto(updated).toJSON();
   }
 
@@ -72,6 +125,12 @@ export class ArticleService extends BaseService {
     await this.getArticleById(id);
     await this.#articleRepository.updateState(id, toggleDto.toJSON());
     const updated = await this.#articleRepository.findById(id);
+
+    const synced = await this.#syncArticleToN8n(updated, 'sync_state');
+    if (synced) {
+      updated.sync_pending = 0;
+    }
+
     return new ArticleResponseDto(updated).toJSON();
   }
 
@@ -80,20 +139,9 @@ export class ArticleService extends BaseService {
     const synced = [];
 
     for (const article of pendingArticles) {
-      try {
-        await this.#n8nAdapter.triggerArticleIndexing({
-          articleId: article.id,
-          title: article.title,
-          problem: article.problem,
-          symptoms: article.symptoms,
-          cause: article.cause,
-          solution: article.solution,
-          categoryCode: article.category_code
-        });
-        await this.#articleRepository.markSynced(article.id);
+      const ok = await this.#syncArticleToN8n(article, 'upsert');
+      if (ok) {
         synced.push(article.id);
-      } catch (e) {
-        // Continúa con el siguiente
       }
     }
 
