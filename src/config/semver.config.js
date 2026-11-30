@@ -1,23 +1,25 @@
-import fs from 'node:fs';
-import path from 'node:path';
+import semver from 'semver';
 
 export class VersionValidator {
-  static SEMVER_REGEX = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
-
   static validate(canonicalVersion, envVersion, swaggerVersion) {
-    // 1. Validar formato SemVer 2.0.0
-    if (!this.SEMVER_REGEX.test(canonicalVersion)) {
-      throw new Error(`Error de Versionamiento: '${canonicalVersion}' no cumple con la especificación SemVer 2.0.0 (MAJOR.MINOR.PATCH)`);
+    // valid() devuelve la versión si es válida, o null si no lo es
+    if (semver.valid(canonicalVersion) === null) {
+      throw new Error(
+        `Error de Versionamiento: '${canonicalVersion}' no cumple con SemVer 2.0.0`
+      );
     }
 
-    // 2. Validar que la variable de entorno coincida con package.json
+    // Comparación exacta: la variable debe tener el mismo texto de versión
     if (envVersion && envVersion !== canonicalVersion) {
-      throw new Error(`Error de Versionamiento: Desalineación detectada. package.json tiene '${canonicalVersion}' pero APP_VERSION en entorno tiene '${envVersion}'`);
+      throw new Error(
+        `Error de Versionamiento: package.json tiene '${canonicalVersion}' pero APP_VERSION tiene '${envVersion}'`
+      );
     }
 
-    // 3. Validar que la especificación OpenAPI/Swagger coincida
     if (swaggerVersion && swaggerVersion !== canonicalVersion) {
-      throw new Error(`Error de Versionamiento: Desalineación en Swagger. package.json tiene '${canonicalVersion}' pero swagger.json tiene '${swaggerVersion}'`);
+      throw new Error(
+        `Error de Versionamiento: package.json tiene '${canonicalVersion}' pero swagger.json tiene '${swaggerVersion}'`
+      );
     }
 
     return true;
