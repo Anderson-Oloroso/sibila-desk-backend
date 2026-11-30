@@ -15,7 +15,7 @@ USER node
 
 EXPOSE 3000
 
-CMD ["./node_modules/.bin/nodemon", "--legacy-watch", "--watch", "src", "--ext", "js,json", "src/server.js"]
+CMD ["node", "--watch", "src/server.js"]
 
 FROM base AS prod
 

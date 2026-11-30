@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Core 100% OOP base architecture (`BaseController`, `BaseService`, `BaseRepository`, `BaseDto`, `BaseRouter`, `AppLogger` with secret redaction) in `src/core/` (`US-03`).
+- Polymorphic application domain errors hierarchy (`AppError`, `ValidationError`, `UnauthorizedError`, `ForbiddenError`, `NotFoundError`, `ConflictError`, `ExternalServiceError`) and `ErrorFactory` mapping MySQL/JWT exceptions without stack trace leakage (`US-03`).
+- Transversal middleware layers in `src/middlewares/`: `SecurityMiddleware` (Helmet, CORS whitelist, global/login/RAG rate limiters), `AuthMiddleware` (JWT verification, active user check, role and area guards), `ValidationMiddleware` (`express-validator` evaluation), and `ErrorMiddleware` (structured JSON logging and responses) (`US-03`).
+- Authentication DTOs (`login.dto.js`, `registerUser.dto.js`, `authSession.dto.js`) in `src/dtos/auth/` (`US-03`).
+- Domain authentication module in `src/modules/auth/`: `PasswordService` (`bcrypt` cost 10), `TokenService` (`jsonwebtoken` HS256 claims), `UserRepository` (SQL queries with joins on `roles` and `areas`), `AuthValidator`, `AuthService`, and `AuthController` (`US-03`).
+- System catalogs module in `src/modules/catalogs/` (`catalog.repository.js`, `catalog.service.js`, `catalog.controller.js`) and router (`src/routers/catalog.router.js`) exposing `GET /api/v1/catalogs` (`US-03`).
+- OOP routing architecture in `src/routers/`: `auth.router.js`, `catalog.router.js`, and `index.js` (`MainRouter`) with prepared private slots for upcoming modules (`US-03`).
+- Dependency injection container composition root (`src/container/dependency.container.js`) wiring singletons, repositories, services, controllers, and routers (`US-03`).
+- Express application server class (`src/app.server.js`) and entrypoint (`src/server.js`) with native healthcheck (`/api/v1/health`) (`US-03`).
+- Docker Compose production override (`docker-compose.prod.yml`) and native NPM scripts for container and development lifecycle (`US-03`).
 - MySQL 8 InnoDB physical schema (`database/ddl/schema.sql`) with 6 catalog tables, 7 core/AI tables, `CHECK` constraints, foreign keys, 7 strategic indexes, and `CREATE TABLE IF NOT EXISTS` idempotency (`US-02`).
 - Database routines (`database/ddl/routines.sql`) with 2 triggers (`trg_incidents_before_update_status`, `trg_articles_before_update_sync`), 3 stored procedures (`sp_get_analytics_summary`, `sp_close_ai_query`, `sp_mark_article_synced`), and `DROP ... IF EXISTS` idempotency (`US-02`).
 - Official seed dataset (`database/dml/seed.sql`) with 6 catalogs, 10 users with `bcrypt` cost-10 password hashes, 25 verified knowledge articles (`sync_pending = 1`), and 150 coherent historical incidents (`US-02`).
@@ -15,7 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ordered read-only SQL mounts (`01-schema.sql`, `02-routines.sql`, `03-seed.sql`) into `/docker-entrypoint-initdb.d/` in `docker-compose.yml` (`US-02`).
 
 ### Changed
-- Synchronized `APP_VERSION` fallback in `docker-compose.yml` to `0.1.2` and updated `AI_USAGE.md` traceability for `US-02`.
+- Refactored development reload in `Dockerfile` and `package.json` to use native Node 20+ `--watch`, removing `nodemon` dependency (`US-03`).
+- Enhanced `package.json` with metadata: author, repository URL, issues tracker, and homepage (`US-03`).
+- Synchronized `APP_VERSION` fallback in `docker-compose.yml` to `0.1.2` and updated `AI_USAGE.md` traceability for `US-02` and `US-03`.
 
 ## [0.1.2] - 2026-11-28
 
