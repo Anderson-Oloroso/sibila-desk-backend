@@ -5,7 +5,7 @@ All notable changes to `sibila-desk-backend` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.3] - 2026-11-30
 
 ### Added
 - Incident management module (`RF01`) in `src/modules/incidents/`: `IncidentRepository` (with composite index query optimization), `IncidentService` (area isolation guard for `REQUESTER`), `IncidentValidator`, `IncidentController`, and `IncidentRouter` exposing `/api/v1/incidents` (`US-04`).

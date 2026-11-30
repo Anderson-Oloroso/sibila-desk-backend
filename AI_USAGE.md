@@ -2,7 +2,7 @@
 
 > **Proyecto:** Sibila Desk — Plataforma de Gestión de Incidentes TI, Analítica SQL Real y Asistencia Técnica RAG  
 > **Repositorio:** `sibila-desk-backend`  
-> **Versión SemVer:** `v0.1.2` *(en progreso `US-02`; próximos hitos: `v0.1.3` cierre Día 1 / `v0.2.0` / `v1.0.0`)*  
+> **Versión SemVer:** `v0.1.3` cierre Día 1 / `v0.2.0` / `v1.0.0`)*  
 > **Equipo:** `Henrik Anderson Oloroso Garcia (Anderson-Oloroso - Dev 1 Líder)` · `[Nombre Dev 2]` · `[Nombre Dev 3]`  
 > **Última actualización:** `2026-11-28`
 
