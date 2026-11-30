@@ -1,5 +1,6 @@
 export class AppConfig {
   static #instance = null;
+
   constructor() {
     if (AppConfig.#instance) {
       return AppConfig.#instance;
@@ -9,7 +10,7 @@ export class AppConfig {
       // Aplicación
       NODE_ENV: process.env.NODE_ENV || 'development',
       PORT: Number(process.env.PORT) || 3000,
-      APP_VERSION: process.env.APP_VERSION || null,
+      APP_VERSION: process.env.APP_VERSION || '0.1.2',
       CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:8080',
 
       // MySQL 8 (InnoDB)
@@ -17,11 +18,11 @@ export class AppConfig {
       DB_PORT: Number(process.env.DB_PORT) || 3306,
       DB_NAME: process.env.DB_NAME || 'sibila_desk',
       DB_USER: process.env.DB_USER || 'sibila_user',
-      DB_PASSWORD: process.env.DB_PASSWORD || 'sibila_dev_pass',
-      DB_ROOT_PASSWORD: process.env.DB_ROOT_PASSWORD || 'sibila_root_pass',
+      DB_PASSWORD: process.env.DB_PASSWORD || 'change_me_dev',
+      DB_ROOT_PASSWORD: process.env.DB_ROOT_PASSWORD || 'change_me_root_dev',
 
       // JWT Authentication
-      JWT_SECRET: process.env.JWT_SECRET || null,
+      JWT_SECRET: process.env.JWT_SECRET || 'sibila_jwt_secret_dev_key_2026',
       JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '8h',
 
       // n8n Local (Docker sibila-net)
