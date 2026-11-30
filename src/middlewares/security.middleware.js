@@ -3,10 +3,28 @@ import cors from 'cors';
 import { rateLimit } from 'express-rate-limit';
 
 export class SecurityMiddleware {
-  #corsOrigin;
+  #allowedOrigins;
 
   constructor(corsOrigin = 'http://localhost:8080') {
-    this.#corsOrigin = corsOrigin;
+    const rawOrigins = typeof corsOrigin === 'string'
+      ? corsOrigin.split(',').map((item) => item.trim()).filter(Boolean)
+      : [];
+
+    const normalizedOrigins = rawOrigins.map((originStr) => {
+      try {
+        return new URL(originStr).origin;
+      } catch {
+        return originStr.replace(/\/+$/, '');
+      }
+    });
+
+    this.#allowedOrigins = Array.from(new Set([
+      ...normalizedOrigins,
+      'http://localhost:3000',
+      'http://localhost:8080',
+      'http://127.0.0.1:3000',
+      'http://127.0.0.1:8080'
+    ]));
   }
 
   helmet() {
@@ -19,11 +37,23 @@ export class SecurityMiddleware {
   cors() {
     return cors({
       origin: (origin, callback) => {
-        // Permitir solicitudes sin origen (como curl o Postman/Bruno) o que coincidan con la whitelist
-        if (!origin || origin === this.#corsOrigin) {
+        // Permitir solicitudes sin origen (curl, Postman, Bruno, o navegacion directa en navegador)
+        if (!origin) {
           return callback(null, true);
         }
-        callback(new Error('Bloqueado por politica de CORS: Origen no autorizado'));
+
+        let requestOrigin = origin;
+        try {
+          requestOrigin = new URL(origin).origin;
+        } catch {
+          requestOrigin = origin.replace(/\/+$/, '');
+        }
+
+        if (this.#allowedOrigins.includes(requestOrigin)) {
+          return callback(null, true);
+        }
+
+        return callback(null, false);
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
