@@ -5,6 +5,17 @@ All notable changes to `sibila-desk-backend` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Analytics SQL module (`US-06`, `RF06`): 7 verifiable SQL KPI queries in `database/dql/analytics.sql`, abstract `AnalyticsStrategy` and 7 concrete KPI strategies (`src/strategies/*`), `AnalyticsFilterDto`, `AnalyticsSummaryDto`, `AnalyticsRepository`, `AnalyticsService`, `AnalyticsController`, `AnalyticsValidator`, and `AnalyticsRouter` exposing `GET /api/v1/analytics/summary` and `GET /api/v1/analytics/trend`.
+- RAG AI Assistant and Qdrant Cloud parity module (`US-13`, `RF05`, `RF08`): `QdrantSyncAdapter` (`src/adapters/qdrantSync.adapter.js`), `src/dtos/aiAssistant/*`, `AiQueryRepository`, `AiResponseRepository`, `RatingRepository`, `AiAssistantService`, `AiAssistantController`, `AiAssistantValidator`, `AiAssistantRouter` (`POST /api/v1/incidents/:id/assist`, `GET /api/v1/incidents/:id/assists`, `POST /api/v1/ai-responses/:id/rating`), and `GET /api/v1/knowledge/qdrant-audit`.
+- Completed OpenAPI 3.0.3 documentation in `src/config/swagger.json` adding `Analytics` and `AI Assistant` tags and the 6 integrated endpoints (`GET /knowledge/qdrant-audit`, `GET /analytics/summary`, `GET /analytics/trend`, `POST /incidents/{id}/assist`, `GET /incidents/{id}/assists`, `POST /ai-responses/{id}/rating`).
+
+### Fixed
+- Restored `AnalyticsRouter` wiring via `#buildAnalyticsRouter(pool)` in `src/container/dependency.container.js` after merge resolution.
+- Aligned REST endpoint paths, role permissions, and demo credentials in `README.md` with the implemented codebase and `seed.sql`.
+
 ## [0.2.0] - 2026-11-30
 
 ### Added

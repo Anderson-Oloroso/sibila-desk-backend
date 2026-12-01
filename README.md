@@ -123,12 +123,13 @@ La especificación completa de contratos OpenAPI 3.0.3 se encuentra centralizada
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
 | `POST` | `/api/v1/auth/login` | Público | Iniciar sesión y obtener token JWT (`HS256`, vigencia 8h) |
-| `GET` | `/api/v1/auth/profile` | Autenticado (`Bearer JWT`) | Consultar información y claims de rol/área del usuario activo |
+| `POST` | `/api/v1/auth/register` | `ADMIN` | Registrar un nuevo usuario con rol y área asignados |
+| `GET` | `/api/v1/auth/me` | Autenticado (`Bearer JWT`) | Consultar información y claims de rol/área del usuario activo |
 
 ### Módulo de Catálogos (`Catalogs`)
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
-| `GET` | `/api/v1/catalogs` | Autenticado (`Bearer JWT`) | Listar catálogos del sistema (roles, áreas, categorías, prioridades, estados) |
+| `GET` | `/api/v1/catalogs` | Público | Listar catálogos activos del sistema (áreas, roles, categorías, estados y prioridades) |
 
 ### Módulo de Incidentes TI (`RF01` · `Incidents`)
 | Método | Ruta | Acceso | Descripción |
@@ -144,23 +145,36 @@ La especificación completa de contratos OpenAPI 3.0.3 se encuentra centralizada
 |---|---|---|---|
 | `GET` | `/api/v1/knowledge` | Autenticado | Listar artículos verificados (o todos para técnicos/leads) |
 | `GET` | `/api/v1/knowledge/:id` | Autenticado | Detalle de artículo técnico por ID |
-| `POST` | `/api/v1/knowledge` | `ADMIN`, `SUPPORT_LEAD` | Crear artículo técnico y encolar webhook hacia n8n/Qdrant |
-| `PUT` | `/api/v1/knowledge/:id` | `ADMIN`, `SUPPORT_LEAD` | Actualizar contenido de artículo técnico |
-| `PATCH` | `/api/v1/knowledge/:id/state` | `ADMIN`, `SUPPORT_LEAD` | Alternar estado de verificación y marcar sincronización pendiente |
+| `POST` | `/api/v1/knowledge` | `ADMIN`, `SUPPORT_LEAD`, `SUPPORT_TECH` | Crear artículo técnico y encolar webhook hacia n8n/Qdrant |
+| `PUT` | `/api/v1/knowledge/:id` | `ADMIN`, `SUPPORT_LEAD`, `SUPPORT_TECH` | Actualizar contenido de artículo técnico |
+| `PATCH` | `/api/v1/knowledge/:id/status` | `ADMIN`, `SUPPORT_LEAD` | Alternar estado activo/verificado del artículo técnico |
+| `POST` | `/api/v1/knowledge/sync-qdrant` | `ADMIN`, `SUPPORT_LEAD` | Sincronizar artículos pendientes hacia Qdrant Cloud vía Flow 1 en n8n |
+| `GET` | `/api/v1/knowledge/qdrant-audit` | `ADMIN`, `SUPPORT_LEAD` | Auditar salud y paridad 1:1 entre MySQL 8 y Qdrant Cloud Web |
+
+### Módulo de Analítica SQL (`RF06` · `Analytics`)
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| `GET` | `/api/v1/analytics/summary` | `ADMIN`, `SUPPORT_LEAD`, `SUPPORT_TECH` | Calcular los 7 KPIs reales con Patrón Strategy y Stored Procedure |
+| `GET` | `/api/v1/analytics/trend` | `ADMIN`, `SUPPORT_LEAD`, `SUPPORT_TECH` | Serie temporal diaria o semanal de incidentes creados y resueltos |
+
+### Módulo de Asistencia RAG y Calificaciones (`RF05 / RF08` · `AI Assistant`)
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| `POST` | `/api/v1/incidents/:id/assist` | `ADMIN`, `SUPPORT_LEAD`, `SUPPORT_TECH` | Solicitar asistencia técnica RAG vía n8n Flow 2 + Qdrant + Gemini |
+| `GET` | `/api/v1/incidents/:id/assists` | `ADMIN`, `SUPPORT_LEAD`, `SUPPORT_TECH` | Consultar historial cronológico de asistencias IA por incidente |
+| `POST` | `/api/v1/ai-responses/:id/rating` | `ADMIN`, `SUPPORT_LEAD`, `SUPPORT_TECH` | Registrar calificación 1–5 y comentario sobre una respuesta IA |
 
 ---
 
 ## 7. Credenciales Demo del Dataset Oficial (`seed.sql`)
 
-Todas las cuentas demo utilizan la contraseña: `Password123!`
-
-| Rol | Correo Electrónico | Área | Propósito de Prueba |
-|---|---|---|---|
-| `ADMIN` | `admin@sibiladesk.local` | Soporte TI | Gestión total del sistema y seguridad |
-| `SUPPORT_LEAD` | `lead.soporte@sibiladesk.local` | Soporte TI | Aprobación de artículos y cambio de estados |
-| `SUPPORT_TECH` | `tech1.soporte@sibiladesk.local` | Soporte TI | Resolución técnica de incidentes |
-| `REQUESTER` | `finanzas.user1@sibiladesk.local` | Finanzas | Prueba de aislamiento de área (RF01) |
-| `REQUESTER` | `rh.user1@sibiladesk.local` | Recursos Humanos | Prueba de aislamiento de área (RF01) |
+| Rol | Correo Electrónico | Área | Contraseña Demo | Propósito de Prueba |
+|---|---|---|---|---|
+| `ADMIN` | `admin@sibiladesk.local` | `IT_SUPPORT` | `SibilaAdmin2026!` | Gestión total del sistema y seguridad |
+| `SUPPORT_LEAD` | `lead.support@sibiladesk.local` | `IT_SUPPORT` | `SibilaLead2026!` | Aprobación de artículos, Qdrant y cambio de estados |
+| `SUPPORT_TECH` | `tech.software@sibiladesk.local` | `IT_SUPPORT` | `SibilaTech2026!` | Resolución técnica de incidentes y asistente RAG |
+| `REQUESTER` | `ops.requester1@sibiladesk.local` | `OPERATIONS` | `SibilaReq2026!` | Prueba de aislamiento de área (RF01) |
+| `REQUESTER` | `admin.requester@sibiladesk.local` | `ADMINISTRATION` | `SibilaReq2026!` | Prueba de aislamiento de área (RF01) |
 
 ---
 
