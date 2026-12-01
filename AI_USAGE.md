@@ -2,8 +2,8 @@
 
 > **Proyecto:** Sibila Desk — Plataforma de Gestión de Incidentes TI, Analítica SQL Real y Asistencia Técnica RAG  
 > **Repositorio:** `sibila-desk-backend`  
-> **Versión SemVer:** `v0.2.0` *(en preparación a `v1.0.0`)*  
-> **Equipo:** `Henrik Anderson Oloroso Garcia (Anderson-Oloroso - Dev 1 Líder)` · `[Nombre Dev 2]` · `Brandon Estiben (ixenbrandonestiben-lang - Dev 3)`  
+> **Versión SemVer:** `v0.2.0` *(próximo hito: `v1.0.0` en `release/v1.0.0`)*  
+> **Equipo:** `Henrik Anderson Oloroso Garcia (Anderson-Oloroso - Dev 1 Líder)` · `Jakelin Mishel Quino Martinez (JakelinMishelQuinoMartinez - Dev 2)` · `Brandon Estiben (ixenbrandonestiben-lang - Dev 3)`  
 > **Última actualización:** `2026-12-01`
 
 ---
@@ -57,11 +57,12 @@ El diseño definitivo del sistema, la toma de decisiones de ingeniería, la impl
 | `src/modules/incidents/*`, `src/dtos/incidents/*`, `src/routers/incident.router.js` | Asistencia en queries con JOIN y filtro de aislamiento por área para rol `REQUESTER`, DTOs y validadores | Comprobación de que usuarios REQUESTER no puedan consultar ni modificar incidentes de otras áreas | Commits en `feature/us-04-incidents-knowledge` |
 | `src/modules/knowledge/*`, `src/dtos/knowledge/*`, `src/routers/article.router.js`, `src/adapters/n8nWebhook.adapter.js` | Revisón del diseño del módulo de base de conocimiento, adaptadores HTTP con `AbortSignal.timeout(15000)` para n8n Flow 1 y cableado en `DependencyContainer` | Verificación de que usuarios sin privilegios no vean artículos no verificados y manejo de errores 503 | Commits en `feature/us-04-incidents-knowledge` |
 | `src/config/swagger.json`, `src/config/swagger.config.js`, `src/core/version.validator.js`, `src/middlewares/security.middleware.js` | Asistencia en especificación OpenAPI 3.0.3 con tags/bearerAuth, clase `SwaggerConfig`, validador de SemVer 2.0.0 y hardening multi-origen de CORS | Pruebas funcionales de endpoints en Swagger UI (`/api/docs`), preflight 204 y validación de versión `v0.2.0` | Commits en `feature/us-05-swagger-hardening` |
+| `src/container/dependency.container.js`, `src/config/swagger.json`, `README.md` | Restauración del cableado de `AnalyticsRouter` tras merge, cobertura OpenAPI de los 6 endpoints de `US-06`/`US-13` y alineación de credenciales/rutas en `README.md` | Validación E2E en vivo de los 17 endpoints en `sibila-backend`, `sibila-n8n` y Qdrant Cloud (`isInSync: true`, 0 errores) | `fix/backend-integration-swagger` |
 
 ### 4.2 Dev 2 (Analítica SQL, Core Frontend POO & Gráficos SVG)
 | Archivo / Módulo | Tipo de Apoyo Recibido | Validación Humana Ejecutada | PR / Commit de Referencia |
 |---|---|---|---|
-| `[Pendiente US-06]` | `[...]` | `[...]` | `[...]` |
+| `database/dql/analytics.sql`, `src/strategies/*`, `src/dtos/analytics/*`, `src/modules/analytics/*`, `src/routers/analytics.router.js` | Revisión de los 7 KPIs SQL con Patrón Strategy, `AnalyticsFilterDto`/`AnalyticsSummaryDto` y llamada a `sp_get_analytics_summary` | Verificación en vivo de `GET /api/v1/analytics/summary` y `/trend` cuadrando 100% con MySQL 8 | PR #8 (`feature/us-06-analytics-module`, `f37187c`) |
 
 ### 4.3 Dev 3 (n8n Local, Qdrant Cloud Web, Gemini RAG, Analítica & QA)
 | Archivo / Módulo | Tipo de Apoyo Recibido | Validación Humana Ejecutada | PR / Commit de Referencia |
@@ -69,7 +70,7 @@ El diseño definitivo del sistema, la toma de decisiones de ingeniería, la impl
 | `src/modules/knowledge/article.repository.js`, `src/modules/knowledge/article.service.js`, `src/modules/incidents/incident.controller.js` | Alineación del contrato Flow 1 (`upsert` / `sync_state`, `category_id`, `category_name`, `is_active`, `is_verified`) y corrección `.bind(this)` en `IncidentController` | Sincronización real 25/25 (`POST /api/v1/knowledge/sync-qdrant`), Prueba #6 en vivo y `npm run verify:replica` en `IN_SYNC` | PR #5 (`a66f428`, `feature/us-13-n8n-rag-integration`) |
 | `src/dtos/aiAssistant/*`, `src/modules/aiAssistant/*`, `src/routers/aiAssistant.router.js`, `src/adapters/qdrantSync.adapter.js` | Implementación completa 100% POO del módulo RAG Flow 2 (`/incidents/:id/assist`, `/assists`, `/ai-responses/:id/rating`) y endurecimiento de `QdrantSyncAdapter` (`/knowledge/qdrant-audit`) | Pruebas E2E en vivo `#1`, `#2`, `#3`, `#7`, `#9`, `#10`, RBAC `403` y verificación de colección `sibila_knowledge_articles` (`green`, `3072 Cosine`) | PR #7 (`23aa9ce`, `feature/us-13-rag-assistant-flow2`) |
 | `database/dql/analytics.sql`, `src/dtos/analytics/*`, `src/strategies/*`, `src/modules/analytics/*`, `src/routers/analytics.router.js` | Implementación de las 7 consultas KPI SQL puras, patrón Strategy polimórfico (8 clases), repositorio parametrizado y rutas `/api/v1/analytics/*` | Validación `node --check` (16 archivos), batería automatizada de las 7 estrategias KPI y verificación contra SQL parametrizado | PR #8 (`3ebe9d5`, `feature/us-06-analytics-module`) |
-| `src/container/dependency.container.js`, `src/adapters/n8nWebhook.adapter.js`, `src/config/swagger.json` | Reconexión de `AnalyticsRouter` tras merge, propagación HTTP `503` y timeout Flow 2 (`30s`) en `N8nWebhookAdapter`, y documentación de 6 rutas nuevas en Swagger `/api/docs` | Validación sintaxis JS/JSON, verificación de cableado completo en `MainRouter` y comprobación de 0 archivos vacíos | `fix/integration-hardening-docs` |
+| `src/container/dependency.container.js`, `src/adapters/n8nWebhook.adapter.js`, `src/config/swagger.json` | Reconexión de `AnalyticsRouter` tras merge, propagación HTTP `503` y timeout Flow 2 (`30s`) en `N8nWebhookAdapter`, y documentación de 6 rutas nuevas en Swagger `/api/docs` | Validación sintaxis JS/JSON, verificación de cableado completo en `MainRouter` y comprobación de 0 archivos vacíos | `fix/integration-hardening-docs` (PR #9) |
 
 ---
 

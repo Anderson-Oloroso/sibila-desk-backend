@@ -147,6 +147,19 @@ export class DependencyContainer {
       this.#securityMiddleware
     );
 
+    const analyticsRouter = this.#buildAnalyticsRouter(pool);
+
+    this.#mainRouter = new MainRouter({
+      authRouter,
+      catalogRouter,
+      incidentRouter,
+      articleRouter,
+      aiAssistantRouter,
+      analyticsRouter
+    });
+  }
+
+  #buildAnalyticsRouter(pool) {
     const analyticsRepository = new AnalyticsRepository(pool);
     const temporalTrendStrategy = new TemporalTrendStrategy(analyticsRepository);
     const analyticsStrategies = [
@@ -164,16 +177,7 @@ export class DependencyContainer {
       trendStrategy: temporalTrendStrategy
     });
     const analyticsController = new AnalyticsController(analyticsService);
-    const analyticsRouter = new AnalyticsRouter(analyticsController, this.#authMiddleware);
-
-    this.#mainRouter = new MainRouter({
-      authRouter,
-      catalogRouter,
-      incidentRouter,
-      articleRouter,
-      aiAssistantRouter,
-      analyticsRouter
-    });
+    return new AnalyticsRouter(analyticsController, this.#authMiddleware);
   }
 
   get config() { return this.#config; }
