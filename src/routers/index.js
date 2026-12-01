@@ -29,7 +29,7 @@ export class MainRouter extends BaseRouter {
       this.router.use('/knowledge', this.#articleRouter.router);
     }
     if (this.#aiAssistantRouter) {
-      this.router.use('/ai-assistant', this.#aiAssistantRouter.router);
+      this.router.use('/', this.#aiAssistantRouter.router);
     }
     if (this.#analyticsRouter) {
       this.router.use('/analytics', this.#analyticsRouter.router);
