@@ -29,6 +29,13 @@ import { ArticleService } from '../modules/knowledge/article.service.js';
 import { ArticleController } from '../modules/knowledge/article.controller.js';
 import { ArticleRouter } from '../routers/article.router.js';
 
+import { AiQueryRepository } from '../modules/aiAssistant/aiQuery.repository.js';
+import { AiResponseRepository } from '../modules/aiAssistant/aiResponse.repository.js';
+import { RatingRepository } from '../modules/aiAssistant/rating.repository.js';
+import { AiAssistantService } from '../modules/aiAssistant/aiAssistant.service.js';
+import { AiAssistantController } from '../modules/aiAssistant/aiAssistant.controller.js';
+import { AiAssistantRouter } from '../routers/aiAssistant.router.js';
+
 import { MainRouter } from '../routers/index.js';
 
 export class DependencyContainer {
@@ -102,11 +109,30 @@ export class DependencyContainer {
     const articleController = new ArticleController(articleService);
     const articleRouter = new ArticleRouter(articleController, this.#authMiddleware);
 
+    const aiQueryRepository = new AiQueryRepository(pool);
+    const aiResponseRepository = new AiResponseRepository(pool);
+    const ratingRepository = new RatingRepository(pool);
+    const aiAssistantService = new AiAssistantService({
+      incidentRepository,
+      aiQueryRepository,
+      aiResponseRepository,
+      ratingRepository,
+      n8nAdapter,
+      defaultThreshold: Number(this.#config.get('RAG_SIMILARITY_THRESHOLD') || 0.72)
+    });
+    const aiAssistantController = new AiAssistantController(aiAssistantService);
+    const aiAssistantRouter = new AiAssistantRouter(
+      aiAssistantController,
+      this.#authMiddleware,
+      this.#securityMiddleware
+    );
+
     this.#mainRouter = new MainRouter({
       authRouter,
       catalogRouter,
       incidentRouter,
-      articleRouter
+      articleRouter,
+      aiAssistantRouter
     });
   }
 
