@@ -113,7 +113,7 @@ export class DependencyContainer {
     const incidentRouter = new IncidentRouter(incidentController, this.#authMiddleware);
 
     const articleRepository = new ArticleRepository(pool);
-    const articleService = new ArticleService(articleRepository, n8nAdapter);
+    const articleService = new ArticleService(articleRepository, n8nAdapter, this.#qdrantSyncAdapter);
     const articleController = new ArticleController(articleService);
     const articleRouter = new ArticleRouter(articleController, this.#authMiddleware);
 

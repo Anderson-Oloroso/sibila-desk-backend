@@ -5,11 +5,13 @@ import { ArticleResponseDto } from '../../dtos/knowledge/articleResponse.dto.js'
 export class ArticleService extends BaseService {
   #articleRepository;
   #n8nAdapter;
+  #qdrantSyncAdapter;
 
-  constructor(articleRepository, n8nAdapter) {
+  constructor(articleRepository, n8nAdapter, qdrantSyncAdapter = null) {
     super();
     this.#articleRepository = articleRepository;
     this.#n8nAdapter = n8nAdapter;
+    this.#qdrantSyncAdapter = qdrantSyncAdapter;
   }
 
   async getArticles(filters, user) {
@@ -101,6 +103,28 @@ export class ArticleService extends BaseService {
       totalPending: pendingArticles.length,
       syncedCount: synced.length,
       syncedIds: synced
+    };
+  }
+
+  async auditQdrantParity() {
+    if (!this.#qdrantSyncAdapter) {
+      throw new NotFoundError('El adaptador de auditoria Qdrant no esta configurado');
+    }
+
+    const rows = await this.#articleRepository.findAllSyncSnapshot();
+    const mysqlIds = rows.map((row) => Number(row.id));
+    const syncPendingIds = rows
+      .filter((row) => Boolean(row.sync_pending))
+      .map((row) => Number(row.id));
+
+    const [collection, parity] = await Promise.all([
+      this.#qdrantSyncAdapter.checkCollectionHealth(),
+      this.#qdrantSyncAdapter.auditParity(mysqlIds, syncPendingIds)
+    ]);
+
+    return {
+      collection,
+      parity
     };
   }
 }

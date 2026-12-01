@@ -16,6 +16,7 @@ export class ArticleRouter extends BaseRouter {
     this.router.use(this.#authMiddleware.authenticate());
 
     this.router.get('/', ArticleValidator.queryRules(), this.#articleController.getArticles);
+    this.router.get('/qdrant-audit', this.#authMiddleware.authorizeRoles('ADMIN', 'SUPPORT_LEAD'), this.#articleController.auditQdrant);
     this.router.get('/:id', this.#articleController.getArticleById);
     this.router.post( '/', this.#authMiddleware.authorizeRoles('ADMIN', 'SUPPORT_LEAD', 'SUPPORT_TECH'), ArticleValidator.createRules(), this.#articleController.createArticle );
     this.router.put( '/:id', this.#authMiddleware.authorizeRoles('ADMIN', 'SUPPORT_LEAD', 'SUPPORT_TECH'), this.#articleController.updateArticle );

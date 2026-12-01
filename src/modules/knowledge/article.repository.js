@@ -126,4 +126,13 @@ export class ArticleRepository extends BaseRepository {
   async markSynced(id) {
     await this.callProcedure('sp_mark_article_synced', [id]);
   }
+
+  async findAllSyncSnapshot() {
+    const sql = `
+      SELECT id, sync_pending
+      FROM knowledge_articles
+      ORDER BY id ASC
+    `;
+    return await this.query(sql);
+  }
 }
