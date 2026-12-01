@@ -15,6 +15,7 @@ export class ArticleController extends BaseController {
     this.updateArticle = this.updateArticle.bind(this);
     this.toggleState = this.toggleState.bind(this);
     this.syncQdrant = this.syncQdrant.bind(this);
+    this.auditQdrant = this.auditQdrant.bind(this);
   }
 
   async getArticles (req, res, next){
@@ -75,6 +76,15 @@ export class ArticleController extends BaseController {
     try {
       const result = await this.#articleService.syncPendingArticles();
       return this.ok(res, result, 'Proceso de sincronizacion con Qdrant Cloud ejecutado');
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  async auditQdrant (req, res, next){
+    try {
+      const result = await this.#articleService.auditQdrantParity();
+      return this.ok(res, result, 'Auditoria de paridad 1:1 con Qdrant Cloud ejecutada');
     } catch (error) {
       next(error);
     }

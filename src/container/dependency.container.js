@@ -19,6 +19,7 @@ import { CatalogController } from '../modules/catalogs/catalog.controller.js';
 import { CatalogRouter } from '../routers/catalog.router.js';
 
 import { N8nWebhookAdapter } from '../adapters/n8nWebhook.adapter.js';
+import { QdrantSyncAdapter } from '../adapters/qdrantSync.adapter.js';
 import { IncidentRepository } from '../modules/incidents/incident.repository.js';
 import { IncidentService } from '../modules/incidents/incident.service.js';
 import { IncidentController } from '../modules/incidents/incident.controller.js';
@@ -28,6 +29,13 @@ import { ArticleRepository } from '../modules/knowledge/article.repository.js';
 import { ArticleService } from '../modules/knowledge/article.service.js';
 import { ArticleController } from '../modules/knowledge/article.controller.js';
 import { ArticleRouter } from '../routers/article.router.js';
+
+import { AiQueryRepository } from '../modules/aiAssistant/aiQuery.repository.js';
+import { AiResponseRepository } from '../modules/aiAssistant/aiResponse.repository.js';
+import { RatingRepository } from '../modules/aiAssistant/rating.repository.js';
+import { AiAssistantService } from '../modules/aiAssistant/aiAssistant.service.js';
+import { AiAssistantController } from '../modules/aiAssistant/aiAssistant.controller.js';
+import { AiAssistantRouter } from '../routers/aiAssistant.router.js';
 
 import { MainRouter } from '../routers/index.js';
 
@@ -40,6 +48,7 @@ export class DependencyContainer {
   #securityMiddleware;
   #authMiddleware;
   #errorMiddleware;
+  #qdrantSyncAdapter;
   #mainRouter;
 
   constructor() {
@@ -92,21 +101,46 @@ export class DependencyContainer {
       internalKey: this.#config.get('SIBILA_INTERNAL_KEY')
     });
 
+    this.#qdrantSyncAdapter = new QdrantSyncAdapter({
+      url: this.#config.get('QDRANT_URL'),
+      apiKey: this.#config.get('QDRANT_API_KEY'),
+      collectionName: this.#config.get('QDRANT_COLLECTION')
+    });
+
     const incidentRepository = new IncidentRepository(pool);
     const incidentService = new IncidentService(incidentRepository);
     const incidentController = new IncidentController(incidentService);
     const incidentRouter = new IncidentRouter(incidentController, this.#authMiddleware);
 
     const articleRepository = new ArticleRepository(pool);
-    const articleService = new ArticleService(articleRepository, n8nAdapter);
+    const articleService = new ArticleService(articleRepository, n8nAdapter, this.#qdrantSyncAdapter);
     const articleController = new ArticleController(articleService);
     const articleRouter = new ArticleRouter(articleController, this.#authMiddleware);
+
+    const aiQueryRepository = new AiQueryRepository(pool);
+    const aiResponseRepository = new AiResponseRepository(pool);
+    const ratingRepository = new RatingRepository(pool);
+    const aiAssistantService = new AiAssistantService({
+      incidentRepository,
+      aiQueryRepository,
+      aiResponseRepository,
+      ratingRepository,
+      n8nAdapter,
+      defaultThreshold: Number(this.#config.get('RAG_SIMILARITY_THRESHOLD') || 0.72)
+    });
+    const aiAssistantController = new AiAssistantController(aiAssistantService);
+    const aiAssistantRouter = new AiAssistantRouter(
+      aiAssistantController,
+      this.#authMiddleware,
+      this.#securityMiddleware
+    );
 
     this.#mainRouter = new MainRouter({
       authRouter,
       catalogRouter,
       incidentRouter,
-      articleRouter
+      articleRouter,
+      aiAssistantRouter
     });
   }
 
@@ -116,5 +150,6 @@ export class DependencyContainer {
   get securityMiddleware() { return this.#securityMiddleware; }
   get authMiddleware() { return this.#authMiddleware; }
   get errorMiddleware() { return this.#errorMiddleware; }
+  get qdrantSyncAdapter() { return this.#qdrantSyncAdapter; }
   get mainRouter() { return this.#mainRouter; }
 }
