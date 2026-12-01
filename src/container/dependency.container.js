@@ -19,6 +19,7 @@ import { CatalogController } from '../modules/catalogs/catalog.controller.js';
 import { CatalogRouter } from '../routers/catalog.router.js';
 
 import { N8nWebhookAdapter } from '../adapters/n8nWebhook.adapter.js';
+import { QdrantSyncAdapter } from '../adapters/qdrantSync.adapter.js';
 import { IncidentRepository } from '../modules/incidents/incident.repository.js';
 import { IncidentService } from '../modules/incidents/incident.service.js';
 import { IncidentController } from '../modules/incidents/incident.controller.js';
@@ -47,6 +48,7 @@ export class DependencyContainer {
   #securityMiddleware;
   #authMiddleware;
   #errorMiddleware;
+  #qdrantSyncAdapter;
   #mainRouter;
 
   constructor() {
@@ -99,6 +101,12 @@ export class DependencyContainer {
       internalKey: this.#config.get('SIBILA_INTERNAL_KEY')
     });
 
+    this.#qdrantSyncAdapter = new QdrantSyncAdapter({
+      url: this.#config.get('QDRANT_URL'),
+      apiKey: this.#config.get('QDRANT_API_KEY'),
+      collectionName: this.#config.get('QDRANT_COLLECTION')
+    });
+
     const incidentRepository = new IncidentRepository(pool);
     const incidentService = new IncidentService(incidentRepository);
     const incidentController = new IncidentController(incidentService);
@@ -142,5 +150,6 @@ export class DependencyContainer {
   get securityMiddleware() { return this.#securityMiddleware; }
   get authMiddleware() { return this.#authMiddleware; }
   get errorMiddleware() { return this.#errorMiddleware; }
+  get qdrantSyncAdapter() { return this.#qdrantSyncAdapter; }
   get mainRouter() { return this.#mainRouter; }
 }
