@@ -37,6 +37,18 @@ import { AiAssistantService } from '../modules/aiAssistant/aiAssistant.service.j
 import { AiAssistantController } from '../modules/aiAssistant/aiAssistant.controller.js';
 import { AiAssistantRouter } from '../routers/aiAssistant.router.js';
 
+import { PeriodTotalStrategy } from '../strategies/periodTotal.strategy.js';
+import { CategoryStatsStrategy } from '../strategies/categoryStats.strategy.js';
+import { TemporalTrendStrategy } from '../strategies/temporalTrend.strategy.js';
+import { ResolutionRateStrategy } from '../strategies/resolutionRate.strategy.js';
+import { AvgResolutionTimeStrategy } from '../strategies/avgResolutionTime.strategy.js';
+import { TopCategoryStrategy } from '../strategies/topCategory.strategy.js';
+import { PriorityStatsStrategy } from '../strategies/priorityStats.strategy.js';
+import { AnalyticsRepository } from '../modules/analytics/analytics.repository.js';
+import { AnalyticsService } from '../modules/analytics/analytics.service.js';
+import { AnalyticsController } from '../modules/analytics/analytics.controller.js';
+import { AnalyticsRouter } from '../routers/analytics.router.js';
+
 import { MainRouter } from '../routers/index.js';
 
 export class DependencyContainer {
@@ -135,13 +147,37 @@ export class DependencyContainer {
       this.#securityMiddleware
     );
 
+    const analyticsRouter = this.#buildAnalyticsRouter(pool);
+
     this.#mainRouter = new MainRouter({
       authRouter,
       catalogRouter,
       incidentRouter,
       articleRouter,
-      aiAssistantRouter
+      aiAssistantRouter,
+      analyticsRouter
     });
+  }
+
+  #buildAnalyticsRouter(pool) {
+    const analyticsRepository = new AnalyticsRepository(pool);
+    const temporalTrendStrategy = new TemporalTrendStrategy(analyticsRepository);
+    const analyticsStrategies = [
+      new PeriodTotalStrategy(analyticsRepository),
+      new CategoryStatsStrategy(analyticsRepository),
+      temporalTrendStrategy,
+      new ResolutionRateStrategy(analyticsRepository),
+      new AvgResolutionTimeStrategy(analyticsRepository),
+      new TopCategoryStrategy(analyticsRepository),
+      new PriorityStatsStrategy(analyticsRepository)
+    ];
+    const analyticsService = new AnalyticsService({
+      analyticsRepository,
+      strategies: analyticsStrategies,
+      trendStrategy: temporalTrendStrategy
+    });
+    const analyticsController = new AnalyticsController(analyticsService);
+    return new AnalyticsRouter(analyticsController, this.#authMiddleware);
   }
 
   get config() { return this.#config; }
