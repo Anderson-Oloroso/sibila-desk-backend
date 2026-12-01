@@ -19,7 +19,9 @@
     { "name": "Auth", "description": "Autenticación, tokens JWT y perfil de usuario" },
     { "name": "Catalogs", "description": "Catálogos generales del sistema (áreas, roles, categorías, estados)" },
     { "name": "Incidents", "description": "Gestión de incidentes TI con aislamiento por área (RF01)" },
-    { "name": "Knowledge", "description": "Base de conocimiento técnico y sincronización Qdrant (RF02)" }
+    { "name": "Knowledge", "description": "Base de conocimiento técnico y sincronización Qdrant (RF02 / RF03)" },
+    { "name": "AI Assistant", "description": "Asistencia técnica RAG vía n8n Flow 2, historial y calificaciones (RF04 / RF05 / RF08)" },
+    { "name": "Analytics", "description": "Analítica SQL real y 7 KPIs polimórficos (RF06)" }
   ],
   "paths": {
     "/auth/login": {
@@ -345,6 +347,144 @@
         "responses": {
           "200": { "description": "Sincronización procesada" },
           "403": { "description": "Prohibido" }
+        }
+      }
+    },
+    "/knowledge/qdrant-audit": {
+      "get": {
+        "tags": ["Knowledge"],
+        "summary": "Auditar paridad 1:1 y salud de la colección en Qdrant Cloud (Solo ADMIN y SUPPORT_LEAD)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Reporte de salud de colección y paridad 1:1 MySQL vs Qdrant" },
+          "401": { "description": "No autorizado" },
+          "403": { "description": "Prohibido" },
+          "503": { "description": "Servicio Qdrant Cloud no disponible" }
+        }
+      }
+    },
+    "/incidents/{id}/assist": {
+      "post": {
+        "tags": ["AI Assistant"],
+        "summary": "Solicitar asistencia técnica RAG vía n8n Flow 2 (Roles TI)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["description"],
+                "properties": {
+                  "title": { "type": "string", "example": "Desconexiones frecuentes en Wi-Fi corporativo 802.1X" },
+                  "description": { "type": "string", "example": "Las laptops conectadas al SSID Corp-Secure pierden conexión cada 30 minutos con errores EAP-TLS." },
+                  "categoryCode": { "type": "string", "example": "CONNECTIVITY" },
+                  "topK": { "type": "integer", "minimum": 1, "maximum": 5, "default": 5 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Asistencia RAG procesada (ANSWERED o NO_RESULTS)" },
+          "400": { "description": "Descripción vacía o parámetros inválidos (Prueba #7)" },
+          "401": { "description": "No autorizado" },
+          "403": { "description": "Prohibido (Requiere rol TI)" },
+          "404": { "description": "Incidente no encontrado" },
+          "429": { "description": "Límite de consultas RAG alcanzado" },
+          "503": { "description": "Servicio externo n8n/Gemini/Qdrant no disponible (Prueba #8)" }
+        }
+      }
+    },
+    "/incidents/{id}/assists": {
+      "get": {
+        "tags": ["AI Assistant"],
+        "summary": "Consultar historial completo de asistencias IA por incidente (Prueba #9)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
+        ],
+        "responses": {
+          "200": { "description": "Lista cronológica de consultas, respuestas, fuentes y calificaciones" },
+          "401": { "description": "No autorizado" },
+          "403": { "description": "Prohibido" },
+          "404": { "description": "Incidente no encontrado" }
+        }
+      }
+    },
+    "/ai-responses/{id}/rating": {
+      "post": {
+        "tags": ["AI Assistant"],
+        "summary": "Calificar una respuesta del asistente IA de 1 a 5 estrellas (Prueba #10)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["score"],
+                "properties": {
+                  "score": { "type": "integer", "minimum": 1, "maximum": 5, "example": 5 },
+                  "comment": { "type": "string", "example": "Los pasos de diagnóstico resolvieron el incidente rápidamente." }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Calificación registrada exitosamente" },
+          "400": { "description": "Puntuación fuera de rango (1..5)" },
+          "401": { "description": "No autorizado" },
+          "403": { "description": "Prohibido" },
+          "404": { "description": "Respuesta IA no encontrada" },
+          "409": { "description": "La respuesta IA ya fue calificada anteriormente" }
+        }
+      }
+    },
+    "/analytics/summary": {
+      "get": {
+        "tags": ["Analytics"],
+        "summary": "Obtener resumen consolidado de los 7 KPIs SQL reales (Prueba #5 / RF06)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "startDate", "in": "query", "schema": { "type": "string", "format": "date", "example": "2026-09-01" } },
+          { "name": "endDate", "in": "query", "schema": { "type": "string", "format": "date", "example": "2026-11-30" } },
+          { "name": "categoryId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "priorityId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "granularity", "in": "query", "schema": { "type": "string", "enum": ["daily", "weekly"], "default": "weekly" } }
+        ],
+        "responses": {
+          "200": { "description": "Resumen de los 7 KPIs y métricas IA" },
+          "400": { "description": "Filtros inválidos" },
+          "401": { "description": "No autorizado" },
+          "403": { "description": "Prohibido (Requiere rol TI)" }
+        }
+      }
+    },
+    "/analytics/trend": {
+      "get": {
+        "tags": ["Analytics"],
+        "summary": "Obtener serie temporal de incidentes diaria o semanal (RF06)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "startDate", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "endDate", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "categoryId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "priorityId", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "granularity", "in": "query", "schema": { "type": "string", "enum": ["daily", "weekly"], "default": "weekly" } }
+        ],
+        "responses": {
+          "200": { "description": "Serie temporal de incidentes" },
+          "400": { "description": "Filtros o granularidad inválidos" },
+          "401": { "description": "No autorizado" },
+          "403": { "description": "Prohibido (Requiere rol TI)" }
         }
       }
     }
