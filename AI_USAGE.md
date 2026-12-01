@@ -3,7 +3,7 @@
 > **Proyecto:** Sibila Desk — Plataforma de Gestión de Incidentes TI, Analítica SQL Real y Asistencia Técnica RAG  
 > **Repositorio:** `sibila-desk-backend`  
 > **Versión SemVer:** `v0.2.0` *(próximo hito: `v1.0.0` en `release/v1.0.0`)*  
-> **Equipo:** `Henrik Anderson Oloroso Garcia (Anderson-Oloroso - Dev 1 Líder)` · `Jakelin Mishel Quino Martinez (JakelinMishelQuinoMartinez - Dev 2)` · `ixenbrandonestiben-lang (Dev 3)`  
+> **Equipo:** `Henrik Anderson Oloroso Garcia (Anderson-Oloroso - Dev 1 Líder)` · `Jakelin Mishel Quino Martinez (JakelinMishelQuinoMartinez - Dev 2)` · `Brandon Estiben (ixenbrandonestiben-lang - Dev 3)`  
 > **Última actualización:** `2026-12-01`
 
 ---
@@ -34,7 +34,7 @@ El diseño definitivo del sistema, la toma de decisiones de ingeniería, la impl
 |---|---|---|---|
 | **Día 1 · Mini-Sprint 1** | `v0.1.0-alpha -> v0.1.3` | Línea base (`US-01`), auditoría técnica de base de datos (`US-02`), y diseño y revisión del núcleo POO, seguridad JWT, catálogos e inyección de dependencias (`US-03`). | Validación GitFlow (`main`/`develop`/`feature/us-03-core-auth-jwt`), contratos DTO, JWT con claims de rol/área, hashes `bcrypt` verificados, scripts nativos Node 20+, 0 emojis y 0 secretos. |
 | **Día 2 · Mini-Sprint 2** | `v0.1.3 -> v0.2.0` | Documentación interactiva OpenAPI 3.0.3 (`US-05`), hardening de seguridad/CORS, validación estricta de SemVer 2.0.0 y preparación de contratos para analítica SQL y RAG. | Verificación interactiva de Swagger UI en `/api/docs`, preflights CORS `:3000`/`:8080`, validación de `VersionValidator`, 0 emojis y 0 secretos. |
-| **Día 3 · Mini-Sprint 3** | `v1.0.0` | Pendiente de registro durante Sprint 3. | Pendiente de registro durante Sprint 3. |
+| **Día 3 · Mini-Sprint 3** | `v1.0.0` | Integración E2E Backend ↔ n8n Flow 1 & Flow 2 (`US-13`), endurecimiento de `QdrantSyncAdapter` y `N8nWebhookAdapter`, módulo `analytics` (`US-06`) y actualización de Swagger `/api/docs`. | Pruebas en vivo de sincronización 25/25 (`verify:replica IN_SYNC`), Pruebas `#1`, `#2`, `#3`, `#6`, `#7`, `#9` y `#10` contra Docker (`sibila-net`), validación de 7 estrategias KPI y 0 archivos vacíos. |
 
 ---
 
@@ -64,10 +64,13 @@ El diseño definitivo del sistema, la toma de decisiones de ingeniería, la impl
 |---|---|---|---|
 | `database/dql/analytics.sql`, `src/strategies/*`, `src/dtos/analytics/*`, `src/modules/analytics/*`, `src/routers/analytics.router.js` | Revisión de los 7 KPIs SQL con Patrón Strategy, `AnalyticsFilterDto`/`AnalyticsSummaryDto` y llamada a `sp_get_analytics_summary` | Verificación en vivo de `GET /api/v1/analytics/summary` y `/trend` cuadrando 100% con MySQL 8 | PR #8 (`feature/us-06-analytics-module`, `f37187c`) |
 
-### 4.3 Dev 3 (n8n Local, Qdrant Cloud Web, Gemini RAG & QA)
+### 4.3 Dev 3 (n8n Local, Qdrant Cloud Web, Gemini RAG, Analítica & QA)
 | Archivo / Módulo | Tipo de Apoyo Recibido | Validación Humana Ejecutada | PR / Commit de Referencia |
 |---|---|---|---|
-| `src/adapters/qdrantSync.adapter.js`, `src/dtos/aiAssistant/*`, `src/modules/aiAssistant/*`, `src/routers/aiAssistant.router.js` | Asistencia en puente Express hacia Flow 2 de n8n, doble validación MySQL (`is_active & is_verified`), auditoría 1:1 en Qdrant Cloud y endpoints de historial/rating | Pruebas E2E de `POST /incidents/1/assist` (`ANSWERED` y `NO_RESULTS`), `POST /ai-responses/1/rating`, `GET /knowledge/qdrant-audit` y `npm run verify:replica` | PR #5 (`15dea0c`) y PR #7 (`feature/us-13-rag-assistant-flow2`, `5f93788`) |
+| `src/modules/knowledge/article.repository.js`, `src/modules/knowledge/article.service.js`, `src/modules/incidents/incident.controller.js` | Alineación del contrato Flow 1 (`upsert` / `sync_state`, `category_id`, `category_name`, `is_active`, `is_verified`) y corrección `.bind(this)` en `IncidentController` | Sincronización real 25/25 (`POST /api/v1/knowledge/sync-qdrant`), Prueba #6 en vivo y `npm run verify:replica` en `IN_SYNC` | PR #5 (`a66f428`, `feature/us-13-n8n-rag-integration`) |
+| `src/dtos/aiAssistant/*`, `src/modules/aiAssistant/*`, `src/routers/aiAssistant.router.js`, `src/adapters/qdrantSync.adapter.js` | Implementación completa 100% POO del módulo RAG Flow 2 (`/incidents/:id/assist`, `/assists`, `/ai-responses/:id/rating`) y endurecimiento de `QdrantSyncAdapter` (`/knowledge/qdrant-audit`) | Pruebas E2E en vivo `#1`, `#2`, `#3`, `#7`, `#9`, `#10`, RBAC `403` y verificación de colección `sibila_knowledge_articles` (`green`, `3072 Cosine`) | PR #7 (`23aa9ce`, `feature/us-13-rag-assistant-flow2`) |
+| `database/dql/analytics.sql`, `src/dtos/analytics/*`, `src/strategies/*`, `src/modules/analytics/*`, `src/routers/analytics.router.js` | Implementación de las 7 consultas KPI SQL puras, patrón Strategy polimórfico (8 clases), repositorio parametrizado y rutas `/api/v1/analytics/*` | Validación `node --check` (16 archivos), batería automatizada de las 7 estrategias KPI y verificación contra SQL parametrizado | PR #8 (`3ebe9d5`, `feature/us-06-analytics-module`) |
+| `src/container/dependency.container.js`, `src/adapters/n8nWebhook.adapter.js`, `src/config/swagger.json` | Reconexión de `AnalyticsRouter` tras merge, propagación HTTP `503` y timeout Flow 2 (`30s`) en `N8nWebhookAdapter`, y documentación de 6 rutas nuevas en Swagger `/api/docs` | Validación sintaxis JS/JSON, verificación de cableado completo en `MainRouter` y comprobación de 0 archivos vacíos | `fix/integration-hardening-docs` (PR #9) |
 
 ---
 
@@ -85,7 +88,7 @@ El diseño definitivo del sistema, la toma de decisiones de ingeniería, la impl
 
 - [ ] Todas las consultas de Swagger (`/api/docs` con `Bearer JWT`) fueron probadas manualmente por el equipo.
 - [ ] Los 7 KPIs del Dashboard SVG coinciden al 100% con las consultas reales de `database/dql/analytics.sql`.
-- [ ] La réplica `knowledge_articles` <-> `sibila_knowledge_articles` (`3072` dims `Cosine`) fue auditada 1:1 con `npm run verify:replica`.
+- [x] La réplica `knowledge_articles` <-> `sibila_knowledge_articles` (`3072` dims `Cosine`) fue auditada 1:1 con `npm run verify:replica`.
 - [ ] Las 10 pruebas funcionales obligatorias fueron ejecutadas y documentadas en `docs/functional-tests-report.md`.
-- [ ] `.env` quedó fuera de Git; `.env.example` está libre de claves, tokens y contraseñas.
-- [ ] El historial de commits y PRs en `develop` y `main` refleja trabajo progresivo e individual de los 3 desarrolladores.
+- [x] `.env` quedó fuera de Git; `.env.example` está libre de claves, tokens y contraseñas.
+- [x] El historial de commits y PRs en `develop` y `main` refleja trabajo progresivo e individual de los 3 desarrolladores.

@@ -1,16 +1,30 @@
 import { ExternalServiceError } from '../errors/externalService.error.js';
 
+const DEFAULT_INDEX_TIMEOUT_MS = 15000;
+const DEFAULT_RAG_TIMEOUT_MS = 30000;
+
 export class N8nWebhookAdapter {
   #baseUrl;
   #indexWebhookPath;
   #ragWebhookPath;
   #internalKey;
+  #indexTimeoutMs;
+  #ragTimeoutMs;
 
-  constructor({ baseUrl, indexWebhookPath, ragWebhookPath, internalKey }) {
+  constructor({
+    baseUrl,
+    indexWebhookPath,
+    ragWebhookPath,
+    internalKey,
+    indexTimeoutMs = DEFAULT_INDEX_TIMEOUT_MS,
+    ragTimeoutMs = DEFAULT_RAG_TIMEOUT_MS
+  }) {
     this.#baseUrl = baseUrl?.replace(/\/$/, '') || 'http://n8n:5678';
     this.#indexWebhookPath = indexWebhookPath || '/webhook/sibila-index-article';
     this.#ragWebhookPath = ragWebhookPath || '/webhook/sibila-rag-assist';
     this.#internalKey = internalKey;
+    this.#indexTimeoutMs = Number(indexTimeoutMs) > 0 ? Number(indexTimeoutMs) : DEFAULT_INDEX_TIMEOUT_MS;
+    this.#ragTimeoutMs = Number(ragTimeoutMs) > 0 ? Number(ragTimeoutMs) : DEFAULT_RAG_TIMEOUT_MS;
   }
 
   /**
@@ -18,7 +32,7 @@ export class N8nWebhookAdapter {
    */
   async triggerArticleIndexing(articlePayload) {
     const url = `${this.#baseUrl}${this.#indexWebhookPath}`;
-    return await this.#sendWebhook(url, articlePayload);
+    return await this.#sendWebhook(url, articlePayload, this.#indexTimeoutMs);
   }
 
   /**
@@ -26,10 +40,10 @@ export class N8nWebhookAdapter {
    */
   async triggerRagAssist(ragPayload) {
     const url = `${this.#baseUrl}${this.#ragWebhookPath}`;
-    return await this.#sendWebhook(url, ragPayload);
+    return await this.#sendWebhook(url, ragPayload, this.#ragTimeoutMs);
   }
 
-  async #sendWebhook(url, payload) {
+  async #sendWebhook(url, payload, timeoutMs) {
     try {
       const response = await fetch(url, {
         method: 'POST',
@@ -38,13 +52,14 @@ export class N8nWebhookAdapter {
           'x-sibila-internal-key': this.#internalKey || ''
         },
         body: JSON.stringify(payload),
-        signal: AbortSignal.timeout(15000) // Timeout estricto de 15s
+        signal: AbortSignal.timeout(timeoutMs)
       });
 
       if (!response.ok) {
+        const mappedStatus = response.status === 503 ? 503 : 502;
         throw new ExternalServiceError(
-          `n8n webhook respondió con código HTTP ${response.status}`,
-          502
+          `El servicio de flujos n8n respondio con estado HTTP ${response.status}`,
+          mappedStatus
         );
       }
 
@@ -54,9 +69,8 @@ export class N8nWebhookAdapter {
         throw error;
       }
       throw new ExternalServiceError(
-        'Fallo de comunicación al conectar con el servicio de flujos n8n',
-        503,
-        error.message
+        'Fallo de comunicacion al conectar con el servicio de flujos n8n',
+        503
       );
     }
   }
