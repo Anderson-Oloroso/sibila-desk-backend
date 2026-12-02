@@ -138,7 +138,7 @@ export class DependencyContainer {
       aiResponseRepository,
       ratingRepository,
       n8nAdapter,
-      defaultThreshold: Number(this.#config.get('RAG_SIMILARITY_THRESHOLD') || 0.72)
+      defaultThreshold: Number(this.#config.get('RAG_SIMILARITY_THRESHOLD') || 0.65)
     });
     const aiAssistantController = new AiAssistantController(aiAssistantService);
     const aiAssistantRouter = new AiAssistantRouter(

@@ -21,7 +21,7 @@ export class AiAssistantService extends BaseService {
     aiResponseRepository,
     ratingRepository,
     n8nAdapter,
-    defaultThreshold = 0.72
+    defaultThreshold = 0.65
   }) {
     super();
     this.#incidentRepository = incidentRepository;
@@ -29,7 +29,7 @@ export class AiAssistantService extends BaseService {
     this.#aiResponseRepository = aiResponseRepository;
     this.#ratingRepository = ratingRepository;
     this.#n8nAdapter = n8nAdapter;
-    this.#defaultThreshold = Number(defaultThreshold) || 0.72;
+    this.#defaultThreshold = Number(defaultThreshold) || 0.65;
   }
 
   async #filterActiveVerifiedSources(rawSources) {
@@ -64,6 +64,89 @@ export class AiAssistantService extends BaseService {
         similarityScore: scoreByArticleId.get(Number(row.article_id)) ?? 0
       }))
       .sort((a, b) => b.similarityScore - a.similarityScore);
+  }
+
+  async chatAssist(assistDto) {
+    const payload = assistDto.toJSON();
+    const resolvedTitle = payload.title || '';
+    const questionText = resolvedTitle
+      ? `${resolvedTitle}: ${payload.description}`
+      : payload.description;
+
+    let ragResult;
+    try {
+      ragResult = await this.#n8nAdapter.triggerRagAssist({
+        ...payload,
+        title: resolvedTitle
+      });
+    } catch {
+      throw new ExternalServiceError(
+        'El servicio de asistencia inteligente no se encuentra disponible temporalmente. Intenta nuevamente mas tarde.',
+        503
+      );
+    }
+
+    const appliedThreshold = Number(ragResult?.appliedThreshold ?? this.#defaultThreshold);
+    const status = String(ragResult?.status || '').toUpperCase();
+
+    if (status === 'ERROR' || (status !== 'ANSWERED' && status !== 'NO_RESULTS')) {
+      throw new ExternalServiceError(
+        'El servicio de asistencia inteligente no pudo procesar la consulta en este momento.',
+        503
+      );
+    }
+
+    if (status === 'NO_RESULTS') {
+      const noResultsText = ragResult.suggestedSolution || NO_RESULTS_FALLBACK_MESSAGE;
+      return new AssistResponseDto({
+        queryId: null,
+        responseId: null,
+        incidentId: null,
+        status: 'NO_RESULTS',
+        question: questionText,
+        suggestedSolution: noResultsText,
+        recommendedSteps: [],
+        sources: [],
+        appliedThreshold,
+        modelUsed: ragResult.modelUsed || 'none',
+        createdAt: new Date().toISOString()
+      }).toJSON();
+    }
+
+    const verifiedSources = await this.#filterActiveVerifiedSources(ragResult.sources);
+    if (verifiedSources.length === 0) {
+      return new AssistResponseDto({
+        queryId: null,
+        responseId: null,
+        incidentId: null,
+        status: 'NO_RESULTS',
+        question: questionText,
+        suggestedSolution: NO_RESULTS_FALLBACK_MESSAGE,
+        recommendedSteps: [],
+        sources: [],
+        appliedThreshold,
+        modelUsed: 'none',
+        createdAt: new Date().toISOString()
+      }).toJSON();
+    }
+
+    const recommendedSteps = Array.isArray(ragResult.recommendedSteps)
+      ? ragResult.recommendedSteps
+      : [];
+
+    return new AssistResponseDto({
+      queryId: null,
+      responseId: null,
+      incidentId: null,
+      status: 'ANSWERED',
+      question: questionText,
+      suggestedSolution: ragResult.suggestedSolution || '',
+      recommendedSteps,
+      sources: verifiedSources,
+      appliedThreshold,
+      modelUsed: ragResult.modelUsed || 'gemini-2.5-flash',
+      createdAt: new Date().toISOString()
+    }).toJSON();
   }
 
   async requestAssistance(incidentId, assistDto, user) {

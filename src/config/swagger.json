@@ -403,6 +403,37 @@
         }
       }
     },
+    "/ai-assistant/chat": {
+      "post": {
+        "tags": ["AI Assistant"],
+        "summary": "Consulta RAG directa en lenguaje natural vía n8n Flow 2 + Qdrant + Gemini",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["description"],
+                "properties": {
+                  "title": { "type": "string", "maxLength": 180, "example": "Problema de conectividad Wi-Fi" },
+                  "description": { "type": "string", "example": "Buscame un error relacionado a el wifi" },
+                  "categoryCode": { "type": "string", "example": "CONNECTIVITY" },
+                  "topK": { "type": "integer", "minimum": 1, "maximum": 5, "example": 5 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Consulta RAG procesada (ANSWERED o NO_RESULTS controlado)" },
+          "400": { "description": "Descripción vacía o parámetros inválidos" },
+          "401": { "description": "No autorizado" },
+          "429": { "description": "Límite de consultas al Asistente RAG alcanzado" },
+          "503": { "description": "Fallo de comunicación con n8n o Gemini" }
+        }
+      }
+    },
     "/incidents/{id}/assist": {
       "post": {
         "tags": ["AI Assistant"],

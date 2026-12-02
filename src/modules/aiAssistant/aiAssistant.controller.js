@@ -8,9 +8,20 @@ export class AiAssistantController extends BaseController {
   constructor(aiAssistantService) {
     super();
     this.#aiAssistantService = aiAssistantService;
+    this.chatAssist = this.chatAssist.bind(this);
     this.requestAssistance = this.requestAssistance.bind(this);
     this.getIncidentHistory = this.getIncidentHistory.bind(this);
     this.rateResponse = this.rateResponse.bind(this);
+  }
+
+  async chatAssist(req, res, next) {
+    try {
+      const assistDto = new AssistRequestDto(req.body);
+      const result = await this.#aiAssistantService.chatAssist(assistDto);
+      return this.ok(res, result, 'Consulta RAG procesada exitosamente');
+    } catch (error) {
+      next(error);
+    }
   }
 
   async requestAssistance(req, res, next) {

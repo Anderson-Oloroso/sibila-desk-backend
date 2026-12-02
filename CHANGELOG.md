@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Conversational RAG endpoint `POST /api/v1/ai-assistant/chat` (`AiAssistantValidator.chatRules`, `AiAssistantController.chatAssist`, `AiAssistantService.chatAssist`) enabling authenticated users across all roles to query Qdrant Cloud + Gemini 2.5 Flash directly in natural language while keeping `POST /api/v1/incidents/:id/assist` restricted to IT roles.
+
+### Changed
+- Calibrated `RAG_SIMILARITY_THRESHOLD` default and `.env.example` from `0.72` to `0.65` so natural-language Spanish queries align with English knowledge articles (`0.69-0.77`) while rejecting off-domain prompts (`<= 0.52`).
+
+### Added
 - Analytics SQL module (`US-06`, `RF06`): 7 verifiable SQL KPI queries in `database/dql/analytics.sql`, abstract `AnalyticsStrategy` and 7 concrete KPI strategies (`src/strategies/*`), `AnalyticsFilterDto`, `AnalyticsSummaryDto`, `AnalyticsRepository`, `AnalyticsService`, `AnalyticsController`, `AnalyticsValidator`, and `AnalyticsRouter` exposing `GET /api/v1/analytics/summary` and `GET /api/v1/analytics/trend`.
 - RAG AI Assistant and Qdrant Cloud parity module (`US-13`, `RF05`, `RF08`): `QdrantSyncAdapter` (`src/adapters/qdrantSync.adapter.js`), `src/dtos/aiAssistant/*`, `AiQueryRepository`, `AiResponseRepository`, `RatingRepository`, `AiAssistantService`, `AiAssistantController`, `AiAssistantValidator`, `AiAssistantRouter` (`POST /api/v1/incidents/:id/assist`, `GET /api/v1/incidents/:id/assists`, `POST /api/v1/ai-responses/:id/rating`), and `GET /api/v1/knowledge/qdrant-audit`.
 - Completed OpenAPI 3.0.3 documentation in `src/config/swagger.json` adding `Analytics` and `AI Assistant` tags and the 6 integrated endpoints (`GET /knowledge/qdrant-audit`, `GET /analytics/summary`, `GET /analytics/trend`, `POST /incidents/{id}/assist`, `GET /incidents/{id}/assists`, `POST /ai-responses/{id}/rating`).

@@ -18,6 +18,14 @@ export class AiAssistantRouter extends BaseRouter {
     const tiRoles = this.#authMiddleware.authorizeRoles('ADMIN', 'SUPPORT_LEAD', 'SUPPORT_TECH');
 
     this.router.post(
+      '/ai-assistant/chat',
+      this.#authMiddleware.authenticate(),
+      this.#securityMiddleware.ragRateLimiter(),
+      AiAssistantValidator.chatRules(),
+      this.#aiAssistantController.chatAssist
+    );
+
+    this.router.post(
       '/incidents/:id/assist',
       this.#authMiddleware.authenticate(),
       tiRoles,
