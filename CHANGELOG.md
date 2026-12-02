@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0-rc.1] - 2026-12-01
+
+### Added
+- Embedded database physical ER diagram (`database/diagram/modelo-fisico-mysql.svg`) in `README.md` and `database/README.md`.
+- Cross-repository connection guide (`sibila-net`) and complete index of extra technical, QA, and analytics documentation in `README.md`.
+
+### Changed
+- Aligned SemVer 2.0.0 across `package.json`, `src/config/swagger.json`, `.env.example`, `docker-compose.yml`, `AI_USAGE.md`, and `README.md` to `1.0.0-rc.1` (pre-audit release candidate).
+
 ### Added
 - Analytics SQL module (`US-06`, `RF06`): 7 verifiable SQL KPI queries in `database/dql/analytics.sql`, abstract `AnalyticsStrategy` and 7 concrete KPI strategies (`src/strategies/*`), `AnalyticsFilterDto`, `AnalyticsSummaryDto`, `AnalyticsRepository`, `AnalyticsService`, `AnalyticsController`, `AnalyticsValidator`, and `AnalyticsRouter` exposing `GET /api/v1/analytics/summary` and `GET /api/v1/analytics/trend`.
 - RAG AI Assistant and Qdrant Cloud parity module (`US-13`, `RF05`, `RF08`): `QdrantSyncAdapter` (`src/adapters/qdrantSync.adapter.js`), `src/dtos/aiAssistant/*`, `AiQueryRepository`, `AiResponseRepository`, `RatingRepository`, `AiAssistantService`, `AiAssistantController`, `AiAssistantValidator`, `AiAssistantRouter` (`POST /api/v1/incidents/:id/assist`, `GET /api/v1/incidents/:id/assists`, `POST /api/v1/ai-responses/:id/rating`), and `GET /api/v1/knowledge/qdrant-audit`.

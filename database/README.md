@@ -6,13 +6,17 @@
 
 ---
 
-## 1. Estructura de `database/` y Orden de Ejecución
+## 1. Diagrama Físico y Estructura de `database/`
+
+![Modelo Físico Relacional MySQL 8 — Sibila Desk](./diagram/modelo-fisico-mysql.svg)
 
 ```text
 database/
 ├── ddl/
 │   ├── schema.sql      # Esquema sibila_desk, 6 catálogos, 7 tablas core/IA, FKs, CHECKs e índices
 │   └── routines.sql    # 2 Triggers y 3 Stored Procedures para integridad y analítica
+├── diagram/
+│   └── modelo-fisico-mysql.svg # Diagrama Entidad-Relación físico oficial
 ├── dml/
 │   └── seed.sql        # Carga semilla oficial (catálogos, 10 usuarios bcrypt, 25 artículos, 150 incidentes)
 ├── dql/
