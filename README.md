@@ -1,5 +1,6 @@
 # sibila-desk-backend
 
+> **Versión SemVer:** `v1.0.0-rc.1`  
 > **Sibila Desk** — *Soporte IT fundamentado en datos reales y conocimiento verificado.*  
 > *Verified Knowledge. Grounded IT Support.*
 
@@ -11,107 +12,156 @@
 
 ---
 
-## 2. Stack Tecnológico Planificado
+## 2. Ecosistema de 3 Repositorios Hermanos (`sibila-net`)
 
-- **Runtime:** Node.js 20+ LTS (`"type": "module"`, ESM)
-- **Framework HTTP:** Express 5 (arquitectura 100% POO por capas)
-- **Base de Datos Relacional:** MySQL 8.0+ (motor `InnoDB`, driver `mysql2/promise`)
-- **Autenticación y Seguridad:** `jsonwebtoken`, `bcrypt`, `helmet`, `cors`, `express-rate-limit`, `express-validator`
-- **Documentación API:** `swagger-ui-express` + `swagger-jsdoc`
-- **Cliente Vectorial:** `@qdrant/js-client-rest` (hacia Qdrant Cloud Web)
-- **Contenedores:** Docker + Docker Compose (`mysql` + `backend` en red `sibila-net`)
-- **Versionamiento:** SemVer 2.0.0 (`0.1.0-alpha`)
+Todos los servicios operan sincronizados dentro de la red externa compartida `sibila-net`:
 
----
+| Repositorio | Rol en el Ecosistema | Puerto | Enlace GitHub |
+|---|---|---|---|
+| **Backend + MySQL 8** (`sibila-desk-backend`) | API REST Express 5 POO, JWT, MySQL 8 InnoDB, Swagger `/api/docs`, Analítica SQL y puente seguro hacia n8n/Qdrant | `:3000` / `:3306` | https://github.com/Anderson-Oloroso/sibila-desk-backend |
+| **Frontend Web MPA** (`sibila-desk-frontend`) | Interfaz web HTML/CSS/JS 100% POO bitema Ivory/Obsidian, incidentes, dashboard SVG y asistente RAG con accesos demo por rol | `:8080` | https://github.com/JakelinMishelQuinoMartinez/sibila-desk-frontend |
+| **Orquestación RAG + Docs** (`sibila-desk-n8n-rag`) | Flujos n8n Flow 1 & Flow 2, Qdrant Cloud Web (`3072 Cosine`), Google Gemini, diagramas e informes de QA/KPIs | `:5678` | https://github.com/ixenbrandonestiben-lang/sibila-desk-n8n-rag |
 
-## 3. Árbol de Directorios Base (`US-01`)
+### Secuencia de Conexión Completa
 
-El esqueleto inicial deja preparado el árbol completo de carpetas y archivos de la arquitectura objetivo (`nombre.tipo.js`, `src/dtos/` hermana de `src/modules/`, `src/strategies/`, `src/routers/index.js` y `database/`) listos para implementar a partir de `US-02`:
+```bash
+# 1. Red Docker compartida (una sola vez)
+docker network create sibila-net
 
-```text
-sibila-desk-backend/
-├── .github/
-│   └── pull_request_template.md
-├── database/
-│   ├── ddl/
-│   │   ├── schema.sql
-│   │   └── routines.sql
-│   ├── dml/
-│   │   └── seed.sql
-│   ├── dql/
-│   │   └── analytics.sql
-│   └── README.md
-├── src/
-│   ├── adapters/
-│   ├── config/
-│   ├── container/
-│   ├── core/
-│   ├── dtos/
-│   ├── errors/
-│   ├── middlewares/
-│   ├── modules/
-│   ├── routers/
-│   ├── strategies/
-│   ├── app.server.js
-│   └── server.js
-├── .dockerignore
-├── .env.example
-├── .gitignore
-├── AI_USAGE.md
-├── CHANGELOG.md
-├── docker-compose.yml
-├── Dockerfile
-├── LICENSE
-├── package.json
-└── README.md
+# 2. En sibila-desk-backend
+cp .env.example .env
+docker compose up -d --build
+
+# 3. En sibila-desk-n8n-rag (completar claves Qdrant y Gemini en .env)
+npm install && npm run setup:qdrant && docker compose up -d
+# Importar y publicar flujos en http://localhost:5678, luego validar:
+npm run verify:replica
+
+# 4. En sibila-desk-frontend
+docker compose up -d --build
 ```
 
 ---
 
-## 4. Convenciones y Flujo GitFlow
+## 3. Modelo de Base de Datos (`MySQL 8.0+ InnoDB`)
 
-- **Código y árbol:** 100% en inglés, 100% POO, archivos `nombre.tipo.js`, clases `PascalCase`, variables/JSON `camelCase`, SQL `snake_case`, variables de entorno `UPPER_SNAKE_CASE` y 0 emojis.
-- **Ramas GitFlow:**
-  - `main`: entregas estables etiquetadas con SemVer (`v0.1.0-alpha`, `v0.1.0`, `v0.2.0`, `v1.0.0`).
-  - `develop`: rama de integración continua vía Pull Requests revisados.
-  - `feature/us-XX-slug` / `fix/scope-slug`: ramas de trabajo derivadas de `develop`.
-  - `release/vX.Y.Z` y `hotfix/vX.Y.Z-slug`.
-- **Commits:** Conventional Commits (`feat(scope): ...`, `fix(scope): ...`, `build(docker): ...`, `chore(scope): ...`).
+![Modelo Físico Relacional MySQL 8 — Sibila Desk](./database/diagram/modelo-fisico-mysql.svg)
+
+Consulta el diccionario completo de las 13 tablas (`6` catálogos + `7` core/IA), 2 triggers, 3 procedimientos almacenados y 7 índices estratégicos en [database/README.md](./database/README.md).
 
 ---
 
-## 5. Cómo Ejecutar el Esqueleto Docker (`US-01`)
+## 4. Stack Tecnológico
 
-1. Crear la red Docker compartida entre los repositorios hermanos (una sola vez):
-   ```bash
-   docker network create sibila-net
-   ```
-2. Copiar variables de entorno y completar las claves locales en `.env` (nunca versionar `.env`):
-   ```bash
-   cp .env.example .env
-   ```
-3. Levantar `mysql` (`mysql:8.0`) y `backend` (`:3000`):
-   ```bash
-   docker compose up -d --build
-   ```
-4. Verificar salud del esqueleto inicial:
-   - `GET http://localhost:3000/api/v1/health`
-5. Flujo de actualización en desarrollo:
-   - Cambios en `src/`: el contenedor `backend` (etapa `dev` con `nodemon --legacy-watch`) recarga automáticamente en segundos sin reiniciar Docker.
-   - Cambios en `package.json` o `Dockerfile`: reconstruir con `docker compose up -d --build` (o ejecutar `docker compose watch`).
+- **Runtime:** Node.js 20+ LTS (`"type": "module"`, ESM nativo con `node --watch`)
+- **Framework HTTP:** Express 5 (arquitectura 100% POO en capas: `routers -> controllers -> services -> repositories`)
+- **Base de Datos Relacional:** MySQL 8.0+ (`InnoDB`, `utf8mb4_unicode_ci`, `mysql2/promise`)
+- **Autenticación y Seguridad:** `jsonwebtoken` (`HS256`), `bcrypt` (costo 10), `helmet`, `cors` multi-origen, `express-rate-limit`, `express-validator`
+- **Documentación API:** OpenAPI 3.0.3 ([src/config/swagger.json](./src/config/swagger.json)) y Swagger UI interactivo en `/api/docs`
+- **Gobernanza de Versionamiento:** SemVer 2.0.0 estricto con `VersionValidator` y `semver` (`1.0.0-rc.1`)
+- **Integraciones Externas:** Adaptador HTTP hacia n8n Webhook (`N8nWebhookAdapter`) y cliente `@qdrant/js-client-rest` (`QdrantSyncAdapter`)
+- **Contenedores:** Docker + Docker Compose (`sibila-mysql` + `sibila-backend` en red `sibila-net`)
 
 ---
 
-## 6. Endpoints Activos en el Esqueleto Inicial
+## 5. Cómo Ejecutar el Proyecto y Validar Versionamiento
 
+1. Levantar servicios con Docker:
+   ```bash
+   npm run docker:dev
+   ```
+2. Validar sincronización estricta de SemVer 2.0.0 (`package.json`, `.env`, `swagger.json`):
+   ```bash
+   npm run validate:version
+   ```
+3. Consultar logs en tiempo real:
+   ```bash
+   npm run docker:logs
+   ```
+4. Abrir documentación y salud de la API:
+   - **Swagger UI:** `http://localhost:3000/api/docs`
+   - **Healthcheck:** `GET http://localhost:3000/api/v1/health`
+
+---
+
+## 6. Endpoints de la API REST (`v1.0.0-rc.1`)
+
+La especificación OpenAPI 3.0.3 completa vive en [src/config/swagger.json](./src/config/swagger.json) y en `/api/docs`.
+
+### Sistema y Documentación
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
-| `GET` | `/api/v1/health` | Público | Verificación básica de arranque del contenedor `backend` |
+| `GET` | `/api/docs` | Público | Documentación interactiva Swagger UI |
+| `GET` | `/api/v1/health` | Público | Verificación de estado del servicio y versión SemVer |
+
+### Autenticación (`Auth`) y Catálogos (`Catalogs`)
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| `POST` | `/api/v1/auth/login` | Público | Iniciar sesión y obtener token JWT (`HS256`, 8h) |
+| `POST` | `/api/v1/auth/register` | `ADMIN` | Registrar usuario con rol y área asignados |
+| `GET` | `/api/v1/auth/me` | Autenticado | Consultar claims de rol y área del usuario activo |
+| `GET` | `/api/v1/catalogs` | Público | Listar áreas, roles, categorías, estados y prioridades |
+
+### Incidentes (`RF01`), Base de Conocimiento (`RF02`), Analítica (`RF06`) y RAG (`RF05/RF08`)
+| Método | Ruta | Acceso | Descripción |
+|---|---|---|---|
+| `GET` | `/api/v1/incidents` | Autenticado (Aislado por área para `REQUESTER`) | Listado paginado con filtros de categoría, prioridad, estado y fechas |
+| `GET` | `/api/v1/incidents/:id` | Autenticado (Aislado por área para `REQUESTER`) | Detalle completo de incidente por ID |
+| `POST` | `/api/v1/incidents` | Autenticado | Reportar nuevo incidente TI |
+| `PUT` | `/api/v1/incidents/:id` | Autenticado | Modificar incidente existente |
+| `PATCH` | `/api/v1/incidents/:id/status` | `ADMIN`, `SUPPORT_LEAD`, `SUPPORT_TECH` | Actualizar estado con trigger automático de `resolved_at` |
+| `GET` | `/api/v1/knowledge` | Autenticado | Listar artículos verificados (o todos para TI/Lead) |
+| `GET` | `/api/v1/knowledge/:id` | Autenticado | Detalle de artículo técnico por ID |
+| `POST` | `/api/v1/knowledge` | `ADMIN`, `SUPPORT_LEAD`, `SUPPORT_TECH` | Crear artículo técnico y disparar indexación Flow 1 |
+| `PUT` | `/api/v1/knowledge/:id` | `ADMIN`, `SUPPORT_LEAD`, `SUPPORT_TECH` | Actualizar contenido de artículo técnico |
+| `PATCH` | `/api/v1/knowledge/:id/status` | `ADMIN`, `SUPPORT_LEAD` | Alternar estado activo/verificado |
+| `POST` | `/api/v1/knowledge/sync-qdrant` | `ADMIN`, `SUPPORT_LEAD` | Reconciliar artículos pendientes hacia Qdrant Cloud |
+| `GET` | `/api/v1/knowledge/qdrant-audit` | `ADMIN`, `SUPPORT_LEAD` | Auditar salud y paridad 1:1 MySQL <-> Qdrant Cloud |
+| `GET` | `/api/v1/analytics/summary` | `ADMIN`, `SUPPORT_LEAD`, `SUPPORT_TECH` | Los 7 KPIs reales vía Strategy + Stored Procedure |
+| `GET` | `/api/v1/analytics/trend` | `ADMIN`, `SUPPORT_LEAD`, `SUPPORT_TECH` | Serie temporal diaria/semanal |
+| `POST` | `/api/v1/incidents/:id/assist` | `ADMIN`, `SUPPORT_LEAD`, `SUPPORT_TECH` | Asistencia técnica RAG vía Flow 2 + Qdrant + Gemini |
+| `GET` | `/api/v1/incidents/:id/assists` | `ADMIN`, `SUPPORT_LEAD`, `SUPPORT_TECH` | Historial cronológico de asistencias IA por incidente |
+| `POST` | `/api/v1/ai-responses/:id/rating` | `ADMIN`, `SUPPORT_LEAD`, `SUPPORT_TECH` | Calificación 1–5 y comentario sobre respuesta IA |
 
 ---
 
-## 7. Autoría y Licencia
+## 7. Credenciales Demo por Rol (`seed.sql`)
+
+| Rol | Correo Electrónico | Contraseña Demo | Área | Uso Principal |
+|---|---|---|---|---|
+| `ADMIN` | `admin@sibiladesk.local` | `SibilaAdmin2026!` | `IT_SUPPORT` | Administración total, usuarios, Qdrant y analítica |
+| `SUPPORT_LEAD` | `lead.support@sibiladesk.local` | `SibilaLead2026!` | `IT_SUPPORT` | Gobernanza de conocimiento, verificación y sincronización Qdrant |
+| `SUPPORT_TECH` | `tech.software@sibiladesk.local` | `SibilaTech2026!` | `IT_SUPPORT` | Resolución de incidentes, asistente RAG y calificaciones 1–5 |
+| `REQUESTER` | `ops.requester1@sibiladesk.local` | `SibilaReq2026!` | `OPERATIONS` | Reporte de incidentes aislado por área y consulta de conocimiento |
+
+---
+
+## 8. Índice de Documentación Extra
+
+### Documentación Interna del Repositorio
+- [Guía Técnica y Diccionario de Base de Datos (`database/README.md`)](./database/README.md)
+- [Diagrama Físico Relacional MySQL 8 (`SVG`)](./database/diagram/modelo-fisico-mysql.svg)
+- [DDL Esquema Relacional (`database/ddl/schema.sql`)](./database/ddl/schema.sql)
+- [DDL Triggers y Stored Procedures (`database/ddl/routines.sql`)](./database/ddl/routines.sql)
+- [DML Dataset Semilla Oficial `150/25/10` (`database/dml/seed.sql`)](./database/dml/seed.sql)
+- [DQL Consultas de los 7 KPIs SQL (`database/dql/analytics.sql`)](./database/dql/analytics.sql)
+- [Especificación OpenAPI 3.0.3 (`src/config/swagger.json`)](./src/config/swagger.json)
+- [Registro de Uso de IA (`AI_USAGE.md`)](./AI_USAGE.md)
+- [Historial de Versiones (`CHANGELOG.md`)](./CHANGELOG.md)
+- [Plantilla Oficial de Pull Request](./.github/pull_request_template.md)
+- [Plantilla de Variables de Entorno (`.env.example`)](./.env.example)
+
+### Informes y Diagramas en Repositorios Hermanos
+- [Informe de Análisis de Datos — 7 KPIs SQL vs Dashboard SVG (`sibila-desk-n8n-rag`)](https://github.com/ixenbrandonestiben-lang/sibila-desk-n8n-rag/blob/main/docs/data-analysis-report.md)
+- [Documento de las 10 Pruebas Funcionales Obligatorias (`sibila-desk-n8n-rag`)](https://github.com/ixenbrandonestiben-lang/sibila-desk-n8n-rag/blob/main/docs/functional-tests-report.md)
+- [System Prompt Oficial RAG (`sibila-desk-n8n-rag`)](https://github.com/ixenbrandonestiben-lang/sibila-desk-n8n-rag/blob/main/prompts/system-prompt-sibila-rag.md)
+- [Guion de Presentación Final y Diagramas SVG (`sibila-desk-n8n-rag`)](https://github.com/ixenbrandonestiben-lang/sibila-desk-n8n-rag/blob/main/docs/final-presentation.md)
+- [Guía e Interfaz Web Frontend (`sibila-desk-frontend`)](https://github.com/JakelinMishelQuinoMartinez/sibila-desk-frontend/blob/main/README.md)
+
+---
+
+## 9. Autoría y Licencia
 
 - **Tech Lead / Dev 1:** Henrik Anderson Oloroso Garcia (`Anderson-Oloroso`)
-- **Equipo:** Dev 1 · Dev 2 · Dev 3 — Sibila Desk
+- **Equipo:** Dev 1 · Dev 2 (`JakelinMishelQuinoMartinez`) · Dev 3 (`ixenbrandonestiben-lang`)
 - **Licencia:** [MIT](./LICENSE)
